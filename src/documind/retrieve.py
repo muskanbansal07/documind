@@ -1,4 +1,5 @@
 import sys
+from dataclasses import dataclass
 
 from google import genai
 
@@ -7,11 +8,27 @@ from documind.db import get_connection
 from documind.embed import embed_texts
 from documind.similarity import normalize_rows
 
+MIN_SCORE = 0.5 # starting guess to tune with evals
 
-def search_chunks(conn, query_vector, k: int = 5) -> list[tuple]:
-    """Return the k chunks closest to query_vector"""
-    return conn.execute(
-        "SELECT d.filename, c.page_number, c.content, "
+
+@dataclass(frozen=True)
+class RetrievedChunk:
+    """One chunk returned by vector search, with its citation info and similarity score."""
+    chunk_id: int
+    filename: str
+    page_number: int
+    content: str
+    score: float
+
+
+def search_chunks(conn, query_vector, k: int = 5, min_score: float = 0.0) -> list[RetrievedChunk]:
+    """Return upto k chunks closest to query_vector, dropping any with score below min_score."""
+
+    if k < 1:
+        raise ValueError(f"k must be >= 1, got {k}.")
+    
+    rows = conn.execute(
+        "SELECT c.id, d.filename, c.page_number, c.content, "
         "c.embedding <=> %s AS distance "
         "FROM chunks c "
         "JOIN documents d ON c.document_id = d.id "
@@ -20,20 +37,35 @@ def search_chunks(conn, query_vector, k: int = 5) -> list[tuple]:
         (query_vector, query_vector, k),
     ).fetchall()
 
+    chunks = []
+    for chunk_id, filename, page_number, content, distance in rows:
+        score = 1 - distance
+        if score < min_score:
+            continue
+        chunks.append(RetrievedChunk(chunk_id=chunk_id, filename=filename, page_number=page_number, content=content, score=score))
+    return chunks
+
+
+def retrieve(conn, client, question: str, k: int = 5, min_score: float = MIN_SCORE) -> list[RetrievedChunk]:
+    """Embed the question and return up to k matching chunks scoring at least min_score."""
+
+    query_vector = normalize_rows(
+        embed_texts(client, [question], "RETRIEVAL_QUERY")
+    )[0]
+
+    return search_chunks(conn, query_vector, k=k, min_score=min_score)
+
 
 def main() -> None:
     question = sys.argv[1]
     api_key, _ = load_config()
     client = genai.Client(api_key=api_key)
-    query_vector = normalize_rows(
-        embed_texts(client, [question], "RETRIEVAL_QUERY")
-    )[0]
 
     with get_connection() as conn:
-        results = search_chunks(conn, query_vector)
+        results = retrieve(conn, client, question)
 
-    for filename, page_number, content, distance in results:
-        print(f"{distance:.3f}  {filename} p.{page_number} {content[:80]}")
+    for chunk in results:
+        print(f"{chunk.score:.3f}, {chunk.filename}, {chunk.page_number}, {chunk.content[:80]}")
 
 
 if __name__ == "__main__":
