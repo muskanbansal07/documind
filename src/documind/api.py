@@ -1,15 +1,20 @@
 """FastAPI app exposing DocuMind's question answering over HTTP."""
+import logging
 from functools import lru_cache
 
-from fastapi import FastAPI, Depends
+import httpx2
+from fastapi import FastAPI, Depends, HTTPException
 from google import genai
-from pydantic import BaseModel, Field, ConfigDict
+from google.genai import errors
+from pydantic import BaseModel, Field, ConfigDict, ValidationError
 
 from documind.answer import answer, Answer
 from documind.config import load_config
 from documind.db import get_connection
 
 app = FastAPI(title="DocuMind")
+
+logger = logging.getLogger(__name__)
 
 
 class AskRequest(BaseModel):
@@ -57,4 +62,20 @@ def ask(
     model: str = Depends(get_model)
     ) -> Answer:
     """Answer a question from the ingested documents, with page citations."""
-    return answer(conn, client, model, req.question)
+    try:
+        return answer(conn, client, model, req.question)
+    except errors.ClientError as e:
+        logger.exception("Gemini client error")
+        if e.code == 429:
+            raise HTTPException(status_code=503, detail="Busy, please try again shortly.") from e
+        raise HTTPException(status_code=500, detail="Server configuration error.") from e
+    except errors.ServerError as e:
+        logger.exception("Gemini server error")
+        raise HTTPException(status_code=502, detail="Upstream model error, please retry.") from e
+    except httpx2.TransportError as e:
+        logger.exception("Could not reach Gemini")
+        raise HTTPException(status_code=503, detail="Model service unreachable, please retry.") from e
+    except ValidationError as e:
+        logger.exception("Gemini returned output that failed the schema")
+        raise HTTPException(status_code=502, detail="Upstream model returned an invalid answer.") from e
+        
