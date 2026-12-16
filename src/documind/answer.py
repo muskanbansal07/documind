@@ -1,11 +1,14 @@
 """Answer a question from retrieved chunks with validated page citations."""
 
 import logging
+import sys
 
 from pydantic import BaseModel
-
+from google import genai
 from google.genai import types
 
+from documind.config import load_config
+from documind.db import get_connection
 from documind.prompt import REFUSAL, build_prompt
 from documind.retrieve import RetrievedChunk, retrieve
 
@@ -27,7 +30,7 @@ class Source(BaseModel):
 
 
 class Answer(BaseModel):
-    """Final validated answer returned to the user, with real source pages only. """
+    """Final validated answer returned to the user, with real source pages only."""
     answer: str
     sources: list[Source]
 
@@ -55,7 +58,6 @@ def validate_citations(cited_ids: list[int], chunks: list[RetrievedChunk]) -> li
 
 def answer(conn, client, model: str, question: str, k: int = 5) -> Answer:
     """Retrieve chunks, ask Gemini with structured output, and return an answer with validated page citations."""
-
     chunks = retrieve(conn, client, question, k=k)
     if not chunks:
         return Answer(answer=REFUSAL, sources=[])
@@ -63,13 +65,14 @@ def answer(conn, client, model: str, question: str, k: int = 5) -> Answer:
     prompt = build_prompt(question, chunks)
 
     response = client.models.generate_content(
-        model=model, 
-        contents=prompt, 
+        model=model,
+        contents=prompt,
         config=types.GenerateContentConfig(
-            system_instruction=RULES, 
-            response_mime_type="application/json", 
+            system_instruction=RULES,
+            response_mime_type="application/json",
             response_json_schema=LLMAnswer.model_json_schema()
-        ))
+        )
+    )
 
     llm = LLMAnswer.model_validate_json(response.text)
 
@@ -85,4 +88,18 @@ def answer(conn, client, model: str, question: str, k: int = 5) -> Answer:
     return Answer(answer=llm.answer, sources=sources)
 
 
-    
+def main() -> None:
+    api_key, model = load_config()
+    client = genai.Client(api_key=api_key)
+
+    question = sys.argv[1]
+
+    with get_connection() as conn:
+        result = answer(conn, client, model, question)
+
+    print(result.model_dump_json(indent=2))
+
+if __name__ == "__main__":
+    main()
+
+
