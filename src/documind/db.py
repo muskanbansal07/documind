@@ -1,0 +1,16 @@
+import os
+
+import psycopg
+from pgvector.psycopg import register_vector
+
+DEFAULT_DATABASE_URL = "postgresql://documind:documind@localhost:5433/documind"
+
+DATABASE_URL = os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
+
+
+def get_connection():
+    """Open a connection to DocuMind database with pgvector types registered."""
+    conn = psycopg.connect(DATABASE_URL)
+    register_vector(conn)
+    return conn
+
