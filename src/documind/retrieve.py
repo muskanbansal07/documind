@@ -8,7 +8,7 @@ from documind.db import get_connection
 from documind.embed import embed_texts
 from documind.similarity import normalize_rows
 
-MIN_SCORE = 0.5 # starting guess to tune with evals
+MIN_SCORE = 0.55 # Off-topic question scores 0.51, real one >= 0.59. Tune with evals
 
 
 @dataclass(frozen=True)
