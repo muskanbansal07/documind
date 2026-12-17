@@ -69,7 +69,7 @@ def test_answer_returns_answer_with_cited_pages(monkeypatch, make_chunk):
     monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: chunks)
 
     client = Mock()
-    client.models.generate_content.return_value = Mock(text='{"answer": "14 days.", "cited_ids": [1]}')
+    client.models.generate_content.return_value = Mock(text='{"answerable": true, "answer": "14 days.", "cited_ids": [1]}')
 
     result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
 
@@ -83,7 +83,7 @@ def test_answer_refuses_when_all_citations_are_invented(monkeypatch, make_chunk,
     monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: [chunk])
     
     client = Mock()
-    client.models.generate_content.return_value = Mock(text='{"answer": "The library is open 9 AM to 8 PM.", "cited_ids": [7]}')
+    client.models.generate_content.return_value = Mock(text='{"answerable": true, "answer": "The library is open 9 AM to 8 PM.", "cited_ids": [7]}')
 
     result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
 
@@ -96,9 +96,21 @@ def test_answer_returns_refusal_with_no_sources_when_model_refuses(monkeypatch, 
     monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: [chunk])
     
     client = Mock()
-    client.models.generate_content.return_value = Mock(text=json.dumps({"answer": REFUSAL, "cited_ids": [1]}))
+    client.models.generate_content.return_value = Mock(text=json.dumps({"answerable": False, "answer": REFUSAL, "cited_ids": [1]}))
 
     result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
+
+    assert result == Answer(answer=REFUSAL, sources=[])
+
+
+def test_answer_refuses_when_model_says_not_answerable_in_its_own_words(monkeypatch, make_chunk):
+    chunk = make_chunk(10, 2, "Books may be borrowed for 14 days.")
+    monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: [chunk])
+    
+    client = Mock()
+    client.models.generate_content.return_value = Mock(text=json.dumps({"answerable": False, "answer": "The sources do not mention pets.", "cited_ids": [1]}))
+
+    result = answer(conn=None, client=client, model="fake-model", question="Can I bring my dog?")
 
     assert result == Answer(answer=REFUSAL, sources=[])
 
