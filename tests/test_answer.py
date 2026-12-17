@@ -1,0 +1,106 @@
+import pytest
+import json
+from unittest.mock import Mock
+
+from documind.answer import validate_citations, Source, answer, Answer, REFUSAL
+
+
+def test_validate_citations_drps_invalid_and_duplicate_ids(make_chunk):
+    chunks = [
+        make_chunk(101, 1, "a"),
+        make_chunk(102, 2, "b"),
+        make_chunk(103, 2, "c"),
+        make_chunk(104, 4, "d"),
+    ]
+
+    result = validate_citations([2, 2, 5], chunks)
+
+    assert result == [Source(document="guide.pdf", page=2)]
+
+
+def test_validate_citations_keeps_first_and_last_ids(make_chunk):
+    chunks = [
+        make_chunk(101, 1, "a"),
+        make_chunk(102, 2, "b"),
+        make_chunk(103, 2, "c"),
+        make_chunk(104, 4, "d"),
+    ]
+
+    result = validate_citations([1, 4], chunks)
+
+    assert result == [Source(document="guide.pdf", page=1), Source(document="guide.pdf", page=4)]
+
+
+@pytest.mark.parametrize(
+        "bad_id", 
+        [
+            0,
+            -1,
+        ]
+)
+def test_validate_citations_drops_zero_and_negative_ids_with_warning(bad_id, caplog, make_chunk):
+    chunks = [
+            make_chunk(101, 1, "a"),
+            make_chunk(102, 2, "b"),
+            make_chunk(103, 2, "c"),
+            make_chunk(104, 4, "d"),
+        ]
+    result = validate_citations([bad_id], chunks)
+    assert result == []
+    assert str(bad_id) in caplog.text
+
+
+def test_answer_refuses_without_calling_gemini_when_no_chunks(monkeypatch):
+    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: [])
+
+    client = Mock()
+    result = answer(conn=None, client=client, model="fake-model", question="What is the capital of France?")
+
+    assert result == Answer(answer=REFUSAL, sources=[])
+    client.models.generate_content.assert_not_called()
+
+
+def test_answer_returns_answer_with_cited_pages(monkeypatch, make_chunk):
+    chunks = [
+        make_chunk(10, 2, "Books may be borrowed for 14 days."),
+        make_chunk(42, 4, "No food in the reading room.")
+    ]
+
+    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: chunks)
+
+    client = Mock()
+    client.models.generate_content.return_value = Mock(text='{"answer": "14 days.", "cited_ids": [1]}')
+
+    result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
+
+    assert result == Answer(answer="14 days.", sources=[Source(document="guide.pdf", page=2)])
+
+    client.models.generate_content.assert_called_once()
+
+
+def test_answer_refuses_when_all_citations_are_invented(monkeypatch, make_chunk, caplog):
+    chunk = make_chunk(10, 2, "Books may be borrowed for 14 days.")
+    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: [chunk])
+    
+    client = Mock()
+    client.models.generate_content.return_value = Mock(text='{"answer": "The library is open 9 AM to 8 PM.", "cited_ids": [7]}')
+
+    result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
+
+    assert result == Answer(answer=REFUSAL, sources=[])
+    assert "No valid citations" in caplog.text
+
+
+def test_answer_returns_refusal_with_no_sources_when_model_refuses(monkeypatch, make_chunk):
+    chunk = make_chunk(10, 2, "Books may be borrowed for 14 days.")
+    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: [chunk])
+    
+    client = Mock()
+    client.models.generate_content.return_value = Mock(text=json.dumps({"answer": REFUSAL, "cited_ids": [1]}))
+
+    result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
+
+    assert result == Answer(answer=REFUSAL, sources=[])
+
+
+
