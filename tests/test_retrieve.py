@@ -3,7 +3,7 @@ import numpy as np
 
 import pytest
 
-from documind.retrieve import search_chunks, keyword_search, retrieve, RetrievedChunk
+from documind.retrieve import search_chunks, keyword_search, retrieve, RetrievedChunk, hybrid_retrieve
 
 
 def test_search_chunks_builds_retrieved_chunk_with_score():
@@ -76,5 +76,44 @@ def test_keyword_search_passes_query_and_k_in_order():
 def test_keyword_search_rejects_k_below_1(k):
     with pytest.raises(ValueError, match="k must be >= 1"):
         search_chunks(Mock(), "CampusNet", k=k)
+
+
+def test_hybrid_retrieve_ranks_chunk_in_both_lists_first(monkeypatch, make_chunk):
+    c5 = make_chunk(5, 2, "CaampusNet wifi")
+    c4 = make_chunk(4, 2, "printing costs")
+
+    monkeypatch.setattr("documind.retrieve.retrieve", lambda conn, client, question, k, min_score: [c5, c4])
+
+    monkeypatch.setattr("documind.retrieve.keyword_search", lambda conn, question, k: [c5])
+
+    result = hybrid_retrieve(conn=None, client=None, question="How do I log in to CampusNet?")
+
+    assert [chunk.chunk_id for chunk in result] == [5, 4]
+    assert result[0].score == pytest.approx(2/61)
+
+
+def test_hybrid_retrieve_match_rescues_chunk_dropped_by_vector_gate(monkeypatch, make_chunk):
+    c5 = make_chunk(5, 2, "CampusNet wifi")
+
+    monkeypatch.setattr("documind.retrieve.retrieve", lambda conn, client, question, k, min_score: [])
+    
+    monkeypatch.setattr("documind.retrieve.keyword_search", lambda conn, question, k: [c5])
+    
+    result = hybrid_retrieve(conn=None, client=None, question="What is CampusNet?")
+
+    assert [chunk.chunk_id for chunk in result] == [5]
+
+
+def test_hybrid_retrieve_returns_empty_when_both_searches_find_nothing(monkeypatch):
+    monkeypatch.setattr("documind.retrieve.retrieve", lambda conn, client, question, k, min_score: [])
+        
+    monkeypatch.setattr("documind.retrieve.keyword_search", lambda conn, question, k: [])
+        
+    result = hybrid_retrieve(conn=None, client=None, question="What is the capital of France?")
+    
+    assert result == []
+
+
+    
 
 

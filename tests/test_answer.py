@@ -51,7 +51,7 @@ def test_validate_citations_drops_zero_and_negative_ids_with_warning(bad_id, cap
 
 
 def test_answer_refuses_without_calling_gemini_when_no_chunks(monkeypatch):
-    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: [])
+    monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: [])
 
     client = Mock()
     result = answer(conn=None, client=client, model="fake-model", question="What is the capital of France?")
@@ -66,7 +66,7 @@ def test_answer_returns_answer_with_cited_pages(monkeypatch, make_chunk):
         make_chunk(42, 4, "No food in the reading room.")
     ]
 
-    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: chunks)
+    monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: chunks)
 
     client = Mock()
     client.models.generate_content.return_value = Mock(text='{"answer": "14 days.", "cited_ids": [1]}')
@@ -80,7 +80,7 @@ def test_answer_returns_answer_with_cited_pages(monkeypatch, make_chunk):
 
 def test_answer_refuses_when_all_citations_are_invented(monkeypatch, make_chunk, caplog):
     chunk = make_chunk(10, 2, "Books may be borrowed for 14 days.")
-    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: [chunk])
+    monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: [chunk])
     
     client = Mock()
     client.models.generate_content.return_value = Mock(text='{"answer": "The library is open 9 AM to 8 PM.", "cited_ids": [7]}')
@@ -93,7 +93,7 @@ def test_answer_refuses_when_all_citations_are_invented(monkeypatch, make_chunk,
 
 def test_answer_returns_refusal_with_no_sources_when_model_refuses(monkeypatch, make_chunk):
     chunk = make_chunk(10, 2, "Books may be borrowed for 14 days.")
-    monkeypatch.setattr("documind.answer.retrieve", lambda conn, client, question, k: [chunk])
+    monkeypatch.setattr("documind.answer.hybrid_retrieve", lambda conn, client, question, k: [chunk])
     
     client = Mock()
     client.models.generate_content.return_value = Mock(text=json.dumps({"answer": REFUSAL, "cited_ids": [1]}))

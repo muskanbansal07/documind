@@ -10,7 +10,7 @@ from google.genai import types
 from documind.config import load_config
 from documind.db import get_connection
 from documind.prompt import REFUSAL, build_prompt
-from documind.retrieve import RetrievedChunk, retrieve
+from documind.retrieve import RetrievedChunk, hybrid_retrieve
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +58,7 @@ def validate_citations(cited_ids: list[int], chunks: list[RetrievedChunk]) -> li
 
 def answer(conn, client, model: str, question: str, k: int = 5) -> Answer:
     """Retrieve chunks, ask Gemini with structured output, and return an answer with validated page citations."""
-    chunks = retrieve(conn, client, question, k=k)
+    chunks = hybrid_retrieve(conn, client, question, k=k)
     if not chunks:
         return Answer(answer=REFUSAL, sources=[])
 

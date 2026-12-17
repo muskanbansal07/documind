@@ -1,11 +1,12 @@
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from google import genai
 
 from documind.config import load_config
 from documind.db import get_connection
 from documind.embed import embed_texts
+from documind.fusion import rrf_fuse
 from documind.similarity import normalize_rows
 
 MIN_SCORE = 0.55 # Off-topic question scores 0.51, real one >= 0.59. Tune with evals
@@ -79,6 +80,20 @@ def retrieve(conn, client, question: str, k: int = 5, min_score: float = MIN_SCO
     )[0]
 
     return search_chunks(conn, query_vector, k=k, min_score=min_score)
+
+
+def hybrid_retrieve(conn, client, question: str, k: int = 5, candidates: int = 20, min_score: float = MIN_SCORE) -> list[RetrievedChunk]:
+    vector_chunks = retrieve(conn, client, question, k=candidates, min_score=min_score) 
+    keyword_chunks = keyword_search(conn, question, k=candidates) 
+
+    lookup = {chunk.chunk_id: chunk for chunk in keyword_chunks + vector_chunks}
+
+    fused = rrf_fuse([
+        [chunk.chunk_id for chunk in vector_chunks],
+        [chunk.chunk_id for chunk in keyword_chunks]
+    ])[:k]
+
+    return [replace(lookup[chunk_id], score=rrf_score) for chunk_id, rrf_score in fused]
 
 
 def main() -> None:
