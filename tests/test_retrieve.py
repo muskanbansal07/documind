@@ -3,7 +3,7 @@ import numpy as np
 
 import pytest
 
-from documind.retrieve import search_chunks, retrieve, RetrievedChunk
+from documind.retrieve import search_chunks, keyword_search, retrieve, RetrievedChunk
 
 
 def test_search_chunks_builds_retrieved_chunk_with_score():
@@ -49,3 +49,32 @@ def test_retrieve_embeds_question_as_query_and_normalizes(monkeypatch):
     params = conn.execute.call_args.args[1]
     assert params[2] == 3
     np.testing.assert_allclose(params[0], [0.6, 0.8])
+
+
+def test_keyword_search_builds_retrieved_chunk_with_rank_score():
+    conn = Mock()
+    conn.execute.return_value.fetchall.return_value = [(5, "guide.pdf", 2, "The library Wi-Fi network is called CampusNet.", 0.1)]
+    result = keyword_search(conn, "CampusNet", k=5)
+    assert result == [RetrievedChunk(chunk_id=5, filename="guide.pdf", page_number=2, content="The library Wi-Fi network is called CampusNet.", score=0.1)]
+
+
+def test_keyword_search_passes_query_and_k_in_order():
+    conn = Mock()
+    conn.execute.return_value.fetchall.return_value = []
+    keyword_search(conn, "CampusNet", k=7)
+    params = conn.execute.call_args.args[1]
+    assert params == ("CampusNet", 7)
+
+
+@pytest.mark.parametrize(
+        "k",
+        [
+            0,
+            -1
+        ]
+)
+def test_keyword_search_rejects_k_below_1(k):
+    with pytest.raises(ValueError, match="k must be >= 1"):
+        search_chunks(Mock(), "CampusNet", k=k)
+
+

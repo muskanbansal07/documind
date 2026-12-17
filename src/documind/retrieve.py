@@ -22,7 +22,7 @@ class RetrievedChunk:
 
 
 def search_chunks(conn, query_vector, k: int = 5, min_score: float = 0.0) -> list[RetrievedChunk]:
-    """Return upto k chunks closest to query_vector, dropping any with score below min_score."""
+    """Return up to k chunks closest to query_vector, dropping any with score below min_score."""
 
     if k < 1:
         raise ValueError(f"k must be >= 1, got {k}.")
@@ -44,6 +44,31 @@ def search_chunks(conn, query_vector, k: int = 5, min_score: float = 0.0) -> lis
             continue
         chunks.append(RetrievedChunk(chunk_id=chunk_id, filename=filename, page_number=page_number, content=content, score=score))
     return chunks
+
+
+def keyword_search(conn, query: str, k: int = 20) -> list[RetrievedChunk]:
+    """Return up to k chunks that contain all the query words, ranked by ts_rank_cd."""
+
+    if k < 1:
+        raise ValueError(f"k must be >= 1, got {k}")
+    
+    rows = conn.execute(
+        "SELECT c.id, d.filename, c.page_number, c.content, "
+        "ts_rank_cd(c.tsv, q) AS score "
+        "FROM chunks c "
+        "JOIN documents d ON c.document_id = d.id "
+        "CROSS JOIN websearch_to_tsquery('english', %s) AS q "
+        "WHERE c.tsv @@ q "
+        "ORDER BY score DESC, c.id "
+        "LIMIT %s",
+        (query, k),
+    ).fetchall()
+
+    chunks = []
+    for chunk_id, filename, page_number, content, score in rows:
+        chunks.append(RetrievedChunk(chunk_id=chunk_id, filename=filename, page_number=page_number, content=content, score=score))
+    return chunks
+    
 
 
 def retrieve(conn, client, question: str, k: int = 5, min_score: float = MIN_SCORE) -> list[RetrievedChunk]:
