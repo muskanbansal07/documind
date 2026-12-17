@@ -102,9 +102,15 @@ def main() -> None:
     client = genai.Client(api_key=api_key)
 
     with get_connection() as conn:
-        results = retrieve(conn, client, question)
+        vector_results = retrieve(conn, client, question)
+        hybrid_results = hybrid_retrieve(conn, client, question)
 
-    for chunk in results:
+    print("---vector---")
+    for chunk in vector_results:
+        print(f"{chunk.score:.3f}, {chunk.filename}, {chunk.page_number}, {chunk.content[:80]}")
+
+    print("---hybrid---")
+    for chunk in hybrid_results:
         print(f"{chunk.score:.3f}, {chunk.filename}, {chunk.page_number}, {chunk.content[:80]}")
 
 
