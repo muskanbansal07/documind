@@ -56,7 +56,7 @@ def test_answer_refuses_without_calling_gemini_when_no_chunks(monkeypatch):
     client = Mock()
     result = answer(conn=None, client=client, model="fake-model", question="What is the capital of France?")
 
-    assert result == Answer(answer=REFUSAL, sources=[])
+    assert result == Answer(answer=REFUSAL, sources=[], refused=True)
     client.models.generate_content.assert_not_called()
 
 
@@ -73,7 +73,7 @@ def test_answer_returns_answer_with_cited_pages(monkeypatch, make_chunk):
 
     result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
 
-    assert result == Answer(answer="14 days.", sources=[Source(document="guide.pdf", page=2)])
+    assert result == Answer(answer="14 days.", sources=[Source(document="guide.pdf", page=2)], refused=False)
 
     client.models.generate_content.assert_called_once()
 
@@ -87,7 +87,7 @@ def test_answer_refuses_when_all_citations_are_invented(monkeypatch, make_chunk,
 
     result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
 
-    assert result == Answer(answer=REFUSAL, sources=[])
+    assert result == Answer(answer=REFUSAL, sources=[], refused=True)
     assert "No valid citations" in caplog.text
 
 
@@ -100,7 +100,7 @@ def test_answer_returns_refusal_with_no_sources_when_model_refuses(monkeypatch, 
 
     result = answer(conn=None, client=client, model="fake-model", question="How long can I borrow?")
 
-    assert result == Answer(answer=REFUSAL, sources=[])
+    assert result == Answer(answer=REFUSAL, sources=[], refused=True)
 
 
 def test_answer_refuses_when_model_says_not_answerable_in_its_own_words(monkeypatch, make_chunk):
@@ -112,7 +112,7 @@ def test_answer_refuses_when_model_says_not_answerable_in_its_own_words(monkeypa
 
     result = answer(conn=None, client=client, model="fake-model", question="Can I bring my dog?")
 
-    assert result == Answer(answer=REFUSAL, sources=[])
+    assert result == Answer(answer=REFUSAL, sources=[], refused=True)
 
 
 
