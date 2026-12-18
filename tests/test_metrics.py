@@ -1,5 +1,5 @@
 import pytest
-from documind.metrics import recall_at_k
+from documind.metrics import recall_at_k, reciprocal_rank
 
 
 @pytest.mark.parametrize(
@@ -26,3 +26,24 @@ def test_recall_at_k_empty_expected_pages_should_raise():
 def test_recall_at_k_zero_k_should_raise():
     with pytest.raises(ValueError, match="k"):
         recall_at_k([], [1], 0)
+
+
+@pytest.mark.parametrize(
+    "retrieved, expected, want",
+    [
+       ([1, 2, 4], [1], 1.0),
+       ([1, 1, 2, 4, 4], [2], 1/3),
+       ([1, 2, 2, 1, 1], [4], 0.0),
+       ([2, 2, 4, 1, 4], [1, 2], 1.0),
+       ([2, 4, 4, 1, 2], [4], 0.5),
+       ([], [1], 0.0),
+    ],
+    ids=["first_rank", "third_rank", "not_found", "any_expected_page_counts", "first_match_only", "gate_refused_everything"],
+)
+def test_reciprocal_rank_passes_different_cases(retrieved, expected, want):
+    assert reciprocal_rank(retrieved, expected) == pytest.approx(want)
+
+
+def test_reciprocal_rank_empty_expected_pages_should_raise():
+    with pytest.raises(ValueError, match="expected_pages"):
+        reciprocal_rank([], [])
