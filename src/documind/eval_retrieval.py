@@ -1,8 +1,17 @@
 import json
 import statistics
+from datetime import date
 from pathlib import Path
 
+from google import genai
+
+from documind.config import load_config
+from documind.db import get_connection
 from documind.metrics import recall_at_k, reciprocal_rank
+from documind.retrieve import hybrid_retrieve, MIN_SCORE
+
+GOLDEN_PATH = Path("evals/golden.jsonl")
+RESULTS_PATH = Path("evals/results/retrieval_baseline.json")
 
 
 def load_golden(path: Path) -> list[dict]:
@@ -74,3 +83,47 @@ def summarize(results: list[dict]) -> dict:
         "gate_stop_rate": gate_stop_rate,
         "false_gate_refusals": false_gate_refusals,
     }
+
+
+def main():
+    api_key, _ = load_config()
+    client = genai.Client(api_key=api_key)
+
+    rows = load_golden(GOLDEN_PATH)
+    results = []
+
+    with get_connection() as conn:
+        for row in rows:
+            chunks = hybrid_retrieve(conn, client, row["question"])
+
+            pages = [chunk.page_number for chunk in chunks]
+
+            results.append(evaluate_question(row, pages))
+
+    summary = summarize(results)
+
+    print(json.dumps(summary, indent=2))
+
+    for r in results:
+        print(f"{r['id']}  {r['category']:<22} pages={r['retrieved_pages']}  recall@5={r.get('recall@5', '-')}")
+
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    report = {
+        "settings": {
+            "min_score": MIN_SCORE, 
+            "k": 5, 
+            "candidates": 20, 
+            "chunk_size": 300, 
+            "overlap": 50,
+            "date": str(date.today())
+        },
+        "summary": summary,
+        "results": results,
+    }
+
+    RESULTS_PATH.write_text(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
