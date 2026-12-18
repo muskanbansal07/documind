@@ -33,12 +33,12 @@ def test_ask_rejects_blank_question(api, monkeypatch):
 
 
 def test_ask_returns_answer_with_sources(api, monkeypatch):
-    fake_answer = Mock(return_value=Answer(answer="14 days", sources=[Source(document="guide.pdf", page=1)]))
+    fake_answer = Mock(return_value=Answer(answer="14 days", sources=[Source(document="guide.pdf", page=1)], refused=False))
     monkeypatch.setattr("documind.api.answer", fake_answer)
     r = api.post("/ask", json={"question": "How long can I borrow a book?"})
     assert r.status_code == 200
     fake_answer.assert_called_once()
-    assert r.json() == {"answer": "14 days", "sources": [{"document": "guide.pdf", "page": 1}]}
+    assert r.json() == {"answer": "14 days", "sources": [{"document": "guide.pdf", "page": 1}], "refused": False}
 
 
 @pytest.mark.parametrize(

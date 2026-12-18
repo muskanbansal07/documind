@@ -13,5 +13,8 @@ CREATE TABLE IF NOT EXISTS chunks (
     chunk_index int NOT NULL,
     content text NOT NULL,
     embedding vector(768) NOT NULL,
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('english', content)) STORED,
     UNIQUE(document_id, chunk_index)
 );
+
+CREATE INDEX IF NOT EXISTS chunks_tsv_idx ON chunks USING GIN (tsv);
