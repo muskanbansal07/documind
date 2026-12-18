@@ -1,6 +1,6 @@
 import pytest
 
-from documind.eval_retrieval import load_golden, evaluate_question
+from documind.eval_retrieval import load_golden, evaluate_question, summarize
 
 
 def test_load_golden_skips_blank_lines(tmp_path):
@@ -25,3 +25,16 @@ def test_evaluate_question_unanswerable_question_does_not_gets_metrics():
     result = evaluate_question(row, [])
     assert "recall@5" not in result
     assert result["gate_refused"] is True
+
+
+def test_summarize_averages_answerable_only():
+    rows = [
+        {"answerable": True, "recall@1": 1.0, "recall@3": 1.0, "recall@5": 1.0, "rr": 1.0, "gate_refused": False},
+        {"answerable": True, "recall@1": 0.0, "recall@3": 0.0, "recall@5": 0.0, "rr": 0.0, "gate_refused": True},
+        {"answerable": False, "category": "off_topic", "gate_refused": True}
+        ]
+
+    result = summarize(rows)
+    assert result["mrr"] == pytest.approx(0.5)
+    assert result["false_gate_refusals"] == 1
+    assert result["gate_stop_rate"]["off_topic"] == 1.0
