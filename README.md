@@ -5,10 +5,13 @@ It is a retrieval-augmented generation (RAG) service built with FastAPI, Postgre
 
 
 # How it works -
-Ingest. Each PDF is parsed page by page, split into overlapping chunks, embedded with gemini-embedding-001, and stored in Postgres with pgvector. Files are identified by a hash of their bytes, so re-ingesting an unchanged file is skipped.
-Retrieve. The question is embedded and the top-k most similar chunks are fetched by cosine similarity. Chunks scoring below a minimum similarity threshold are dropped.
-Generate. The remaining chunks are numbered and sent to Gemini with strict instructions in the system prompt. The model must reply in a fixed JSON format containing the answer and the ids of the chunks it used.
-Validate. Cited ids are checked against the chunks that were actually sent. Invalid or duplicate citations are removed, valid ones are mapped to document and page, and if no valid citation remains the service refuses to answer.
+Ingest - Each PDF is parsed page by page, split into overlapping chunks, embedded with gemini-embedding-001, and stored in Postgres with pgvector. Files are identified by a hash of their bytes, so re-ingesting an unchanged file is skipped.
+
+Retrieve - The question is embedded and the top-k most similar chunks are fetched by cosine similarity. Chunks scoring below a minimum similarity threshold are dropped.
+
+Generate - The remaining chunks are numbered and sent to Gemini with strict instructions in the system prompt. The model must reply in a fixed JSON format containing the answer and the ids of the chunks it used.
+
+Validate - Cited ids are checked against the chunks that were actually sent. Invalid or duplicate citations are removed, valid ones are mapped to document and page, and if no valid citation remains the service refuses to answer.
 
 
 # Setup -
