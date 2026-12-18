@@ -34,20 +34,20 @@ PYTHONPATH=src uv run python -m documind.ingest data/pdfs/library_guide.pdf
 
 # 6. Start the API
 PYTHONPATH=src uv run uvicorn documind.api:app --reload
-Ask a question:
+
+- Ask a question:
 
 curl -X POST http://127.0.0.1:8000/ask \
   -H "Content-Type: application/json" \
   -d '{"question": "How long can I borrow a book?"}'
 
-Example response:
+- Example response:
 {
   "answer": "Students may borrow books for fourteen days, and late returns are charged at ten rupees per book per day.",
   "sources": [{"document": "library_guide.pdf", "page": 1}]
 }
 
-Run the tests (no API key or database needed; Gemini and Postgres are replaced with fakes):
-uv run pytest
+- Run the tests (no API key or database needed; Gemini and Postgres are replaced with fakes): uv run pytest
 
 
 # Design decisions -
