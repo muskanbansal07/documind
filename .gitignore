@@ -12,5 +12,3 @@ wheels/
 .env
 .DS_Store
 .pytest_cache/
-data/embeddings.npy
-data/embeddings_meta.json
