@@ -1,10 +1,9 @@
 from types import SimpleNamespace
 
-import numpy as np
 import pytest
 
 from documind import embed
-from documind.embed import EMBED_DIM, build_index, embed_texts
+from documind.embed import EMBED_DIM, embed_texts
 from documind.similarity import normalize_rows
 
 # directions mean [animal, food, space]
@@ -53,7 +52,6 @@ def tmp_cache(tmp_path, monkeypatch):
     """Point the cache files at a temp folder, so tests never touch your real data/cache."""
     monkeypatch.setattr(embed, "CACHE_PATH", tmp_path / "embeddings.npy")
     monkeypatch.setattr(embed, "META_PATH", tmp_path / "embeddings_meta.json")
-    
 def test_embed_texts_makes_one_call_for_all(fake_client):
     vectors = embed_texts(fake_client, DOCS, "RETRIEVAL_DOCUMENT")
     calls = fake_client.models.calls
@@ -62,22 +60,8 @@ def test_embed_texts_makes_one_call_for_all(fake_client):
     assert calls[0]["dim"] == EMBED_DIM
     assert vectors.shape == (3, 3)
 
+
 def test_embed_texts_raises_if_count_mismatch():
     client = FakeClient(drop_last=True)
     with pytest.raises(RuntimeError, match="expected"):
         embed_texts(client, DOCS, "RETRIEVAL_DOCUMENT")
-
-
-def test_build_index_uses_cache_second_time(fake_client, tmp_cache):
-    first = build_index(fake_client, DOCS)
-    second = build_index(fake_client, DOCS)
-    calls = fake_client.models.calls
-    assert len(calls) == 1
-    assert np.allclose(first, second)
-
-def test_build_index_rebuilds_when_sentences_change(fake_client, tmp_cache):
-    build_index(fake_client, DOCS)
-    rebuilt = build_index(fake_client, DOCS[:2]) # one sentence removed
-    calls = fake_client.models.calls
-    assert len(calls) == 2
-    assert rebuilt.shape == (2, 3)

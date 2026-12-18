@@ -69,7 +69,6 @@ def keyword_search(conn, query: str, k: int = 20) -> list[RetrievedChunk]:
     for chunk_id, filename, page_number, content, score in rows:
         chunks.append(RetrievedChunk(chunk_id=chunk_id, filename=filename, page_number=page_number, content=content, score=score))
     return chunks
-    
 
 
 def retrieve(conn, client, question: str, k: int = 5, min_score: float = MIN_SCORE) -> list[RetrievedChunk]:
@@ -83,6 +82,7 @@ def retrieve(conn, client, question: str, k: int = 5, min_score: float = MIN_SCO
 
 
 def hybrid_retrieve(conn, client, question: str, k: int = 5, candidates: int = 20, min_score: float = MIN_SCORE) -> list[RetrievedChunk]:
+    """Gate vector and keyword results separately, fuse them with RRF, and return the top k chunks."""
     vector_chunks = retrieve(conn, client, question, k=candidates, min_score=min_score) 
     keyword_chunks = keyword_search(conn, question, k=candidates) 
 
