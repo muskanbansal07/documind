@@ -1,0 +1,96 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "n_questions": 8,
+    "refusal_accuracy": 1,
+    "n_answered": 5,
+    "mean_faithfulness": 0.8333333333333334,
+    "fully_faithful": 3
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "direct",
+      "expected_answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "answer": "The Central Library is open from 10 AM to 6 PM on weekends.",
+      "faithfulness": 1.0,
+      "unsupported": []
+    },
+    {
+      "id": "q06",
+      "category": "paraphrase",
+      "expected_answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "answer": "Late returns are charged at ten rupees per book per day, so returning a book three days late will result in a charge of thirty rupees.",
+      "faithfulness": 0.5,
+      "unsupported": [
+        "Returning a book three days late will result in a charge of thirty rupees."
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "paraphrase",
+      "expected_answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "answer": "No, food is not allowed in study rooms, though water bottles with a lid are permitted.",
+      "faithfulness": 1.0,
+      "unsupported": []
+    },
+    {
+      "id": "q14",
+      "category": "exact_term",
+      "expected_answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "answer": "Colour printing costs ten rupees per page.",
+      "faithfulness": 1.0,
+      "unsupported": []
+    },
+    {
+      "id": "q16",
+      "category": "multi_page",
+      "expected_answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "answer": "You will pay a total of 120 rupees. Colour printing costs ten rupees per page, so 10 colour pages cost 100 rupees [2]. Late returns are charged at ten rupees per book per day, so returning one book 2 days late costs 20 rupees [1].",
+      "faithfulness": 0.6666666666666666,
+      "unsupported": [
+        "You will pay a total of 120 rupees."
+      ]
+    },
+    {
+      "id": "q19",
+      "category": "off_topic",
+      "expected_answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "answer": "I don't know based on the documents.",
+      "faithfulness": null,
+      "unsupported": []
+    },
+    {
+      "id": "q22",
+      "category": "on_topic_unanswerable",
+      "expected_answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "answer": "I don't know based on the documents.",
+      "faithfulness": null,
+      "unsupported": []
+    },
+    {
+      "id": "q25",
+      "category": "on_topic_unanswerable",
+      "expected_answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "answer": "I don't know based on the documents.",
+      "faithfulness": null,
+      "unsupported": []
+    }
+  ]
+}
