@@ -1,0 +1,401 @@
+{
+  "settings": {
+    "min_score": 0.55,
+    "k": 5,
+    "candidates": 20,
+    "chunk_size": 300,
+    "overlap": 50,
+    "date": "2026-12-18"
+  },
+  "summary": {
+    "n_answerable": 18,
+    "n_unanswerable": 7,
+    "recall@1": 0.9166666666666666,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "mrr": 1.0,
+    "gate_stop_rate": {
+      "off_topic": 1.0,
+      "on_topic_unanswerable": 0.0
+    },
+    "false_gate_refusals": 0
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "direct",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        1,
+        2,
+        2,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q02",
+      "category": "direct",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        1,
+        2,
+        2,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q03",
+      "category": "direct",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q04",
+      "category": "direct",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2,
+        1,
+        1,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q05",
+      "category": "direct",
+      "answerable": true,
+      "retrieved_pages": [
+        4,
+        4,
+        2,
+        1,
+        1
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q06",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        1,
+        1,
+        2,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q07",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved_pages": [
+        4,
+        4,
+        2,
+        2,
+        1
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q08",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q09",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        1,
+        1,
+        2,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q10",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q11",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        2,
+        4,
+        1,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q12",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q13",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2,
+        1,
+        4,
+        1
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q14",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q15",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q16",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved_pages": [
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q17",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        2,
+        4,
+        4,
+        1
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q18",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved_pages": [
+        2,
+        1,
+        1,
+        2,
+        4
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "q19",
+      "category": "off_topic",
+      "answerable": false,
+      "retrieved_pages": [],
+      "gate_refused": true
+    },
+    {
+      "id": "q20",
+      "category": "off_topic",
+      "answerable": false,
+      "retrieved_pages": [],
+      "gate_refused": true
+    },
+    {
+      "id": "q21",
+      "category": "off_topic",
+      "answerable": false,
+      "retrieved_pages": [],
+      "gate_refused": true
+    },
+    {
+      "id": "q22",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved_pages": [
+        1,
+        2,
+        1,
+        4,
+        2
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q23",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved_pages": [
+        1,
+        2,
+        2,
+        1,
+        4
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q24",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved_pages": [
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q25",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved_pages": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "gate_refused": false
+    }
+  ]
+}

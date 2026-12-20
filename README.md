@@ -68,16 +68,15 @@ ModuleNotFoundError: No module named 'documind' on macOS. The editable install r
 chflags nohidden .venv/lib/python3.13/site-packages/*.pth or prefix commands with PYTHONPATH=src as shown above. The test suite is not affected, because pytest adds src to the path itself.
 
 
-# Project layout -
-src/documind/
-  config.py      # loads settings from .env
-  db.py          # Postgres connection with pgvector
-  pdf_parser.py  # PDF text extraction and cleanup
-  chunking.py    # overlapping text chunks
-  embed.py       # Gemini embeddings
-  ingest.py      # parse, chunk, embed, store
-  retrieve.py    # similarity search with threshold
-  prompt.py      # grounded prompt with numbered sources
-  answer.py      # model call, citation validation, refusals
-  api.py         # FastAPI app: GET /health, POST /ask
-tests/           # 72 tests, all offline
+## Evaluation
+
+A 25-question golden set (`evals/golden.jsonl`, labelled by page) is run against the real database and Gemini.
+
+**Baseline** (chunk 300 / overlap 50, hybrid k = 5, MIN_SCORE 0.55):
+
+- Retrieval: recall@5 **1.00**, MRR **1.00**, recall@1 0.92; off-topic questions stopped before Gemini: 3/3.
+- Answers: refused exactly when it should 8/8; LLM-judge faithfulness 0.83 (hand-checked: 5/5).
+
+The judge splits each answer into claims and checks each one against the cited chunks only. It is verified on every run with a planted false claim that cites a real chunk (scores 0.00).
+
+**Known limitations:** retrieval is saturated on a 4-page document; the judge is too strict on calculated claims (e.g. "30 rupees" from "10 rupees per day"); small sample size.
