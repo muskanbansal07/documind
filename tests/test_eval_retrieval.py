@@ -18,6 +18,7 @@ def test_evaluate_question_answerable_question_gets_metrics():
     assert result["recall@3"] == 1.0
     assert result["rr"] == 0.5
     assert result["gate_refused"] is False
+    assert result["precision@5"] == pytest.approx(1/3)
 
 
 def test_evaluate_question_unanswerable_question_does_not_gets_metrics():
@@ -29,8 +30,8 @@ def test_evaluate_question_unanswerable_question_does_not_gets_metrics():
 
 def test_summarize_averages_answerable_only():
     rows = [
-        {"answerable": True, "recall@1": 1.0, "recall@3": 1.0, "recall@5": 1.0, "rr": 1.0, "gate_refused": False},
-        {"answerable": True, "recall@1": 0.0, "recall@3": 0.0, "recall@5": 0.0, "rr": 0.0, "gate_refused": True},
+        {"answerable": True, "recall@1": 1.0, "recall@3": 1.0, "recall@5": 1.0, "rr": 1.0, "precision@5": 1.0, "gate_refused": False},
+        {"answerable": True, "recall@1": 0.0, "recall@3": 0.0, "recall@5": 0.0, "rr": 0.0, "precision@5": 0.0, "gate_refused": True},
         {"answerable": False, "category": "off_topic", "gate_refused": True}
         ]
 
@@ -38,6 +39,7 @@ def test_summarize_averages_answerable_only():
     assert result["mrr"] == pytest.approx(0.5)
     assert result["false_gate_refusals"] == 1
     assert result["gate_stop_rate"]["off_topic"] == 1.0
+    assert result["precision@5"] == pytest.approx(0.5)
 
 
 def test_evaluate_question_wrong_document_same_page_is_a_miss():
@@ -46,3 +48,4 @@ def test_evaluate_question_wrong_document_same_page_is_a_miss():
     result = evaluate_question(row, retrieved)
     assert result["recall@1"] == 0.0
     assert result["rr"] == 0.5
+    assert result["precision@5"] == 0.5

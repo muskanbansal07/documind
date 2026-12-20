@@ -9,7 +9,7 @@ from google import genai
 from documind.config import load_config
 from documind.db import get_connection
 from documind.ingest import CHUNK_SIZE, CHUNK_OVERLAP
-from documind.metrics import recall_at_k, reciprocal_rank
+from documind.metrics import recall_at_k, reciprocal_rank, precision_at_k
 from documind.retrieve import hybrid_retrieve, MIN_SCORE
 
 GOLDEN_PATH = Path("evals/golden.jsonl")
@@ -45,6 +45,7 @@ def evaluate_question(row: dict, retrieved: list[tuple[str, int]]) -> dict:
         result["recall@3"] = recall_at_k(retrieved_pages=retrieved, expected_pages=expected, k=3)
         result["recall@5"] = recall_at_k(retrieved_pages=retrieved, expected_pages=expected, k=5)
         result["rr"] = reciprocal_rank(retrieved_pages=retrieved, expected_pages=expected)
+        result["precision@5"] = precision_at_k(retrieved=retrieved, expected=expected, k=5)
 
     return result
 
@@ -64,6 +65,7 @@ def summarize(results: list[dict]) -> dict:
     recall_3 = statistics.mean(r["recall@3"] for r in answerable)
     recall_5 = statistics.mean(r["recall@5"] for r in answerable)
     mrr = statistics.mean(r["rr"] for r in answerable)
+    precision_5 = statistics.mean(r["precision@5"] for r in answerable)
 
     gate_stop_rate = {}
     for category in ("off_topic", "on_topic_unanswerable"):
@@ -83,6 +85,7 @@ def summarize(results: list[dict]) -> dict:
         "recall@3": recall_3,
         "recall@5": recall_5,
         "mrr": mrr,
+        "precision@5": precision_5,
         "gate_stop_rate": gate_stop_rate,
         "false_gate_refusals": false_gate_refusals,
     }
