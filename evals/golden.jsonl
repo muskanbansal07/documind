@@ -23,3 +23,19 @@
 {"id": "q23", "question": "Is there bike parking near the library?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
 {"id": "q24", "question": "Can I borrow a laptop from the library?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
 {"id": "q25", "question": "How much does it cost to photocopy a page?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q26", "question": "If I keep a library book past its due date, what is the fine per day?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "distractor"}
+{"id": "q27", "question": "How much does a colour printout cost at the library?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "distractor"}
+{"id": "q28", "question": "Which Wi-Fi network should I join inside the library?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "distractor"}
+{"id": "q29", "question": "Is the library open on national holidays?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "distractor"}
+{"id": "q30", "question": "Do I need my student ID to get into the library?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "distractor"}
+{"id": "q31", "question": "What do I pay if I get back to the hostel after the gate has shut?", "doc": "hostel_handbook.pdf", "expected_pages": [1], "answerable": true, "category": "hostel"}
+{"id": "q32", "question": "How much is a colour print in the hostel cyber room?", "doc": "hostel_handbook.pdf", "expected_pages": [2], "answerable": true, "category": "hostel"}
+{"id": "q33", "question": "What is the name of the Wi-Fi network in the hostel?", "doc": "hostel_handbook.pdf", "expected_pages": [2], "answerable": true, "category": "hostel"}
+{"id": "q34", "question": "Can I take my dinner back to my hostel room?", "doc": "hostel_handbook.pdf", "expected_pages": [2], "answerable": true, "category": "hostel"}
+{"id": "q35", "question": "Until what time can friends visit me at the hostel?", "doc": "hostel_handbook.pdf", "expected_pages": [1], "answerable": true, "category": "hostel"}
+{"id": "q36", "question": "How much does it cost to wash one load of clothes?", "doc": "hostel_handbook.pdf", "expected_pages": [3], "answerable": true, "category": "hostel"}
+{"id": "q37", "question": "In the hostel, when do quiet hours start, and what time does dinner finish?", "doc": "hostel_handbook.pdf", "expected_pages": [2, 3], "answerable": true, "category": "multi_page"}
+{"id": "q38", "question": "Is there a gym in the hostel?", "doc": "hostel_handbook.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q39", "question": "How much is the hostel room rent per semester?", "doc": "hostel_handbook.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q40", "question": "Can I keep a bicycle at the hostel?", "doc": "hostel_handbook.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+
