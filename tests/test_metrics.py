@@ -1,5 +1,8 @@
 import pytest
-from documind.metrics import recall_at_k, reciprocal_rank
+from documind.metrics import recall_at_k, reciprocal_rank, precision_at_k
+
+Q14_RETRIEVED = [("library_guide.pdf", 2), ("hostel_handbook.pdf", 2), ("library_guide.pdf", 2)]
+Q14_EXPECTED = [("library_guide.pdf", 2)]
 
 
 @pytest.mark.parametrize(
@@ -47,3 +50,28 @@ def test_reciprocal_rank_passes_different_cases(retrieved, expected, want):
 def test_reciprocal_rank_empty_expected_pages_should_raise():
     with pytest.raises(ValueError, match="expected_pages"):
         reciprocal_rank([], [])
+
+
+@pytest.mark.parametrize(
+        "k, want",
+        [
+            (3, 2/3),
+            (1, 1.0),
+        ],
+        ids=["k3_two_of_three", "k1_top_is_right"]
+)
+def test_precision_at_k_counts_right_chunks_in_top_k(k, want):
+    result = precision_at_k(Q14_RETRIEVED, Q14_EXPECTED, k)
+
+    assert result == pytest.approx(want)
+
+
+def test_precision_at_k_empty_retrieved_gives_zero():
+    result = precision_at_k([], Q14_EXPECTED, 3)
+    
+    assert result == 0.0
+
+
+def test_precision_at_k_zero_k_should_raise():
+    with pytest.raises(ValueError, match="k should be"):
+        precision_at_k(Q14_RETRIEVED, Q14_EXPECTED, 0)

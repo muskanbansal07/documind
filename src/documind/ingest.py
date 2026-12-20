@@ -10,7 +10,7 @@ from documind.chunking import chunk_text
 from documind.pdf_parser import parse_pdf
 from documind.similarity import normalize_rows
 
-SAMPLE_PDF = Path("data/pdfs/library_guide.pdf")
+PDF_DIR = Path("data/pdfs")
 CHUNK_SIZE = 300
 CHUNK_OVERLAP = 50
 
@@ -65,9 +65,11 @@ def main() -> None:
     api_key, _ = load_config()
     client = genai.Client(api_key=api_key)
     with get_connection() as conn:
-        count = ingest_pdf(conn, client, SAMPLE_PDF)
-        if count > 0:
-            print(f"Stored {count} chunks from {SAMPLE_PDF.name}.")
+        for pdf in sorted(PDF_DIR.glob("*.pdf")):
+            count = ingest_pdf(conn, client, pdf)
+            if count > 0:
+                print(f"Stored {count} chunks from {pdf.name}.")
+
 
 if __name__ == "__main__":
     main()

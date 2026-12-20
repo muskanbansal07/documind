@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "n_rejudged": 5,
+    "mean_faithfulness_v1": 0.8333333333333334,
+    "mean_faithfulness_v2": 1.0,
+    "planted_lie": 0.0,
+    "wrong_maths": 0.5
+  },
+  "results": [
+    {
+      "id": "q01",
+      "faithfulness_v1": 1.0,
+      "faithfulness_v2": 1.0,
+      "unsupported_v2": []
+    },
+    {
+      "id": "q06",
+      "faithfulness_v1": 0.5,
+      "faithfulness_v2": 1.0,
+      "unsupported_v2": []
+    },
+    {
+      "id": "q07",
+      "faithfulness_v1": 1.0,
+      "faithfulness_v2": 1.0,
+      "unsupported_v2": []
+    },
+    {
+      "id": "q14",
+      "faithfulness_v1": 1.0,
+      "faithfulness_v2": 1.0,
+      "unsupported_v2": []
+    },
+    {
+      "id": "q16",
+      "faithfulness_v1": 0.6666666666666666,
+      "faithfulness_v2": 1.0,
+      "unsupported_v2": []
+    }
+  ]
+}

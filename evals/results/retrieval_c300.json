@@ -1,0 +1,1225 @@
+{
+  "settings": {
+    "min_score": 0.55,
+    "k": 5,
+    "candidates": 20,
+    "chunk_size": 300,
+    "overlap": 50,
+    "date": "2026-12-20"
+  },
+  "summary": {
+    "n_answerable": 30,
+    "n_unanswerable": 10,
+    "recall@1": 0.9333333333333333,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "mrr": 1.0,
+    "precision@5": 0.5022222222222222,
+    "gate_stop_rate": {
+      "off_topic": 1.0,
+      "on_topic_unanswerable": 0.0
+    },
+    "false_gate_refusals": 0
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "direct",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q02",
+      "category": "direct",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q03",
+      "category": "direct",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q04",
+      "category": "direct",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q05",
+      "category": "direct",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q06",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q07",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q08",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q09",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q10",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q11",
+      "category": "paraphrase",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q12",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q13",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q14",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6666666666666666
+    },
+    {
+      "id": "q15",
+      "category": "exact_term",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q16",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.8
+    },
+    {
+      "id": "q17",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.8
+    },
+    {
+      "id": "q18",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.8
+    },
+    {
+      "id": "q19",
+      "category": "off_topic",
+      "answerable": false,
+      "retrieved": [],
+      "gate_refused": true
+    },
+    {
+      "id": "q20",
+      "category": "off_topic",
+      "answerable": false,
+      "retrieved": [],
+      "gate_refused": true
+    },
+    {
+      "id": "q21",
+      "category": "off_topic",
+      "answerable": false,
+      "retrieved": [],
+      "gate_refused": true
+    },
+    {
+      "id": "q22",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q23",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ]
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q24",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q25",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q26",
+      "category": "distractor",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q27",
+      "category": "distractor",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q28",
+      "category": "distractor",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q29",
+      "category": "distractor",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q30",
+      "category": "distractor",
+      "answerable": true,
+      "retrieved": [
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          1
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          4
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q31",
+      "category": "hostel",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q32",
+      "category": "hostel",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q33",
+      "category": "hostel",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q34",
+      "category": "hostel",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q35",
+      "category": "hostel",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.4
+    },
+    {
+      "id": "q36",
+      "category": "hostel",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "library_guide.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.2
+    },
+    {
+      "id": "q37",
+      "category": "multi_page",
+      "answerable": true,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ]
+      ],
+      "gate_refused": false,
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "rr": 1.0,
+      "precision@5": 0.6
+    },
+    {
+      "id": "q38",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ]
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q39",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false
+    },
+    {
+      "id": "q40",
+      "category": "on_topic_unanswerable",
+      "answerable": false,
+      "retrieved": [
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          2
+        ],
+        [
+          "hostel_handbook.pdf",
+          1
+        ],
+        [
+          "hostel_handbook.pdf",
+          3
+        ]
+      ],
+      "gate_refused": false
+    }
+  ]
+}
