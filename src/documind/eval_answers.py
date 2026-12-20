@@ -72,7 +72,7 @@ def main() -> None:
     rows = [row for row in load_golden(GOLDEN_PATH) if row["id"] in SUBSET_IDS]
 
     with get_connection() as conn:
-        # 1. Check the judge first: it must flag a planted lie that cites a real page-1 chunk.
+        
         page_one = [c for c in hybrid_retrieve(conn, client, PLANTED_QUESTION) if c.page_number == 1]
         planted = with_retries(
             lambda: judge(client, model, PLANTED_QUESTION, PLANTED_ANSWER, page_one),
@@ -81,7 +81,6 @@ def main() -> None:
         unsupported = [c.claim for c in planted.claims if not c.supported]
         print(f"planted lie: faithfulness={faithfulness(planted):.2f}, unsupported={unsupported}")
 
-        # 2. Answer + judge each question in the subset.
         scored = []
         for row in rows:
             scored.append(with_retries(lambda: score_question(conn, client, model, row), row["id"]))
