@@ -1,25 +1,25 @@
-{"id": "q01", "question": "How long is the library open on weekends?", "expected_pages": [1], "answerable": true, "category": "direct"}
-{"id": "q02", "question": "How many books can I take home at once?", "expected_pages": [1], "answerable": true, "category": "direct"}
-{"id": "q03", "question": "How much does a print out cost?", "expected_pages": [2], "answerable": true, "category": "direct"}
-{"id": "q04", "question": "How can I log into the Wi-Fi?", "expected_pages": [2], "answerable": true, "category": "direct"}
-{"id": "q05", "question": "Can I book a study room?", "expected_pages": [4], "answerable": true, "category": "direct"}
-{"id": "q06", "question": "If I return a book three days late, how much will I be charged?", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
-{"id": "q07", "question": "Am I allowed to eat snacks in the group rooms?", "expected_pages": [4], "answerable": true, "category": "paraphrase"}
-{"id": "q08", "question": "What happens if I lose a library book?", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
-{"id": "q09", "question": "Can I take a journal home for the weekend?", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
-{"id": "q10", "question": "Can I extend my loan without going to the desk?", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
-{"id": "q11", "question": "Until what time can I study in the library during exams?", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
-{"id": "q12", "question": "What is CampusNet?", "expected_pages": [2], "answerable": true, "category": "exact_term"}
-{"id": "q13", "question": "How long can I use a computer in the digital lab?", "expected_pages": [2], "answerable": true, "category": "exact_term"}
-{"id": "q14", "question": "How much does colour printing cost?", "expected_pages": [2], "answerable": true, "category": "exact_term"}
-{"id": "q15", "question": "Where do I top up my campus wallet?", "expected_pages": [2], "answerable": true, "category": "exact_term"}
-{"id": "q16", "question": "I want to print 10 colour pages and I'm returning one book 2 days late. How much will I pay in total?", "expected_pages": [1, 2], "answerable": true, "category": "multi_page"}
-{"id": "q17", "question": "Where can I use a computer, and where can my group study together?", "expected_pages": [2, 4], "answerable": true, "category": "multi_page"}
-{"id": "q18", "question": "What do I need to get into the library, and what do I need to log in to the Wi-Fi?", "expected_pages": [1, 2], "answerable": true, "category": "multi_page"}
-{"id": "q19", "question": "What is the capital of France?", "expected_pages": [], "answerable": false, "category": "off_topic"}
-{"id": "q20", "question": "How do I reverse a linked list in Python?", "expected_pages": [], "answerable": false, "category": "off_topic"}
-{"id": "q21", "question": "Who won the cricket World Cup in 2011?", "expected_pages": [], "answerable": false, "category": "off_topic"}
-{"id": "q22", "question": "Are dogs allowed in the library?", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
-{"id": "q23", "question": "Is there bike parking near the library?", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
-{"id": "q24", "question": "Can I borrow a laptop from the library?", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
-{"id": "q25", "question": "How much does it cost to photocopy a page?", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q01", "question": "How long is the library open on weekends?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "direct"}
+{"id": "q02", "question": "How many books can I take home at once?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "direct"}
+{"id": "q03", "question": "How much does a print out cost?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "direct"}
+{"id": "q04", "question": "How can I log into the Wi-Fi?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "direct"}
+{"id": "q05", "question": "Can I book a study room?", "doc": "library_guide.pdf", "expected_pages": [4], "answerable": true, "category": "direct"}
+{"id": "q06", "question": "If I return a book three days late, how much will I be charged?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
+{"id": "q07", "question": "Am I allowed to eat snacks in the group rooms?", "doc": "library_guide.pdf", "expected_pages": [4], "answerable": true, "category": "paraphrase"}
+{"id": "q08", "question": "What happens if I lose a library book?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
+{"id": "q09", "question": "Can I take a journal home for the weekend?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
+{"id": "q10", "question": "Can I extend my loan without going to the desk?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
+{"id": "q11", "question": "Until what time can I study in the library during exams?", "doc": "library_guide.pdf", "expected_pages": [1], "answerable": true, "category": "paraphrase"}
+{"id": "q12", "question": "What is CampusNet?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "exact_term"}
+{"id": "q13", "question": "How long can I use a computer in the digital lab?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "exact_term"}
+{"id": "q14", "question": "How much does colour printing cost?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "exact_term"}
+{"id": "q15", "question": "Where do I top up my campus wallet?", "doc": "library_guide.pdf", "expected_pages": [2], "answerable": true, "category": "exact_term"}
+{"id": "q16", "question": "I want to print 10 colour pages and I'm returning one book 2 days late. How much will I pay in total?", "doc": "library_guide.pdf", "expected_pages": [1, 2], "answerable": true, "category": "multi_page"}
+{"id": "q17", "question": "Where can I use a computer, and where can my group study together?", "doc": "library_guide.pdf", "expected_pages": [2, 4], "answerable": true, "category": "multi_page"}
+{"id": "q18", "question": "What do I need to get into the library, and what do I need to log in to the Wi-Fi?", "doc": "library_guide.pdf", "expected_pages": [1, 2], "answerable": true, "category": "multi_page"}
+{"id": "q19", "question": "What is the capital of France?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "off_topic"}
+{"id": "q20", "question": "How do I reverse a linked list in Python?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "off_topic"}
+{"id": "q21", "question": "Who won the cricket World Cup in 2011?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "off_topic"}
+{"id": "q22", "question": "Are dogs allowed in the library?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q23", "question": "Is there bike parking near the library?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q24", "question": "Can I borrow a laptop from the library?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}
+{"id": "q25", "question": "How much does it cost to photocopy a page?", "doc": "library_guide.pdf", "expected_pages": [], "answerable": false, "category": "on_topic_unanswerable"}

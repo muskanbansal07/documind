@@ -12,8 +12,8 @@ def test_load_golden_skips_blank_lines(tmp_path):
 
 
 def test_evaluate_question_answerable_question_gets_metrics():
-    row = {"id": "q01", "category": "direct", "answerable": True, "expected_pages": [1]}
-    result = evaluate_question(row, [2, 1, 4])
+    row = {"id": "q01", "category": "direct", "answerable": True, "doc": "library_guide.pdf", "expected_pages": [1]}
+    result = evaluate_question(row, [("library_guide.pdf", 2), ("library_guide.pdf", 1), ("library_guide.pdf", 4)])
     assert result["recall@1"] == 0.0
     assert result["recall@3"] == 1.0
     assert result["rr"] == 0.5
@@ -38,3 +38,11 @@ def test_summarize_averages_answerable_only():
     assert result["mrr"] == pytest.approx(0.5)
     assert result["false_gate_refusals"] == 1
     assert result["gate_stop_rate"]["off_topic"] == 1.0
+
+
+def test_evaluate_question_wrong_document_same_page_is_a_miss():
+    row = {"id": "q06", "category": "distractor", "answerable": True, "doc": "library_guide.pdf", "expected_pages": [1]}
+    retrieved = [("hostel_handbook.pdf", 1), ("library_guide.pdf", 1)]
+    result = evaluate_question(row, retrieved)
+    assert result["recall@1"] == 0.0
+    assert result["rr"] == 0.5

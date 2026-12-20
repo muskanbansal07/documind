@@ -84,8 +84,6 @@ def main():
     OUT_PATH.write_text(json.dumps({"summary": summary, "results": rejudged}, indent=2))
     
     print(json.dumps(summary, indent=2))
-            
-
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import json
 import statistics
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -7,6 +8,7 @@ from google import genai
 
 from documind.config import load_config
 from documind.db import get_connection
+from documind.ingest import CHUNK_SIZE, CHUNK_OVERLAP
 from documind.metrics import recall_at_k, reciprocal_rank
 from documind.retrieve import hybrid_retrieve, MIN_SCORE
 
@@ -26,22 +28,23 @@ def load_golden(path: Path) -> list[dict]:
     return result
 
 
-def evaluate_question(row: dict, retrieved_pages: list[int]) -> dict:
-    """Compute retrieval metrics for one golden question; unanswerable questions get no recall or RR."""
+def evaluate_question(row: dict, retrieved: list[tuple[str, int]]) -> dict:
+    """Compute retrieval metrics for one golden question by comparing (document, page) pairs; unanswerable questions get no recall or RR."""
+    expected = [(row["doc"], page) for page in row["expected_pages"]]
 
     result = {
         "id": row["id"], 
         "category": row["category"], 
         "answerable": row["answerable"],
-        "retrieved_pages": retrieved_pages,
-        "gate_refused": not retrieved_pages
+        "retrieved": retrieved,
+        "gate_refused": not retrieved
     }
 
     if row["answerable"]:
-        result["recall@1"] = recall_at_k(retrieved_pages=retrieved_pages, expected_pages=row["expected_pages"], k=1)
-        result["recall@3"] = recall_at_k(retrieved_pages=retrieved_pages, expected_pages=row["expected_pages"], k=3)
-        result["recall@5"] = recall_at_k(retrieved_pages=retrieved_pages, expected_pages=row["expected_pages"], k=5)
-        result["rr"] = reciprocal_rank(retrieved_pages=retrieved_pages, expected_pages=row["expected_pages"])
+        result["recall@1"] = recall_at_k(retrieved_pages=retrieved, expected_pages=expected, k=1)
+        result["recall@3"] = recall_at_k(retrieved_pages=retrieved, expected_pages=expected, k=3)
+        result["recall@5"] = recall_at_k(retrieved_pages=retrieved, expected_pages=expected, k=5)
+        result["rr"] = reciprocal_rank(retrieved_pages=retrieved, expected_pages=expected)
 
     return result
 
@@ -86,6 +89,8 @@ def summarize(results: list[dict]) -> dict:
 
 
 def main():
+    out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else RESULTS_PATH
+
     api_key, _ = load_config()
     client = genai.Client(api_key=api_key)
 
@@ -96,33 +101,33 @@ def main():
         for row in rows:
             chunks = hybrid_retrieve(conn, client, row["question"])
 
-            pages = [chunk.page_number for chunk in chunks]
+            retrieved = [(chunk.filename, chunk.page_number) for chunk in chunks]
 
-            results.append(evaluate_question(row, pages))
+            results.append(evaluate_question(row, retrieved))
 
     summary = summarize(results)
 
     print(json.dumps(summary, indent=2))
 
     for r in results:
-        print(f"{r['id']}  {r['category']:<22} pages={r['retrieved_pages']}  recall@5={r.get('recall@5', '-')}")
+        print(f"{r['id']}  {r['category']:<22} pages={r['retrieved']}  recall@5={r.get('recall@5', '-')}")
 
-    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     report = {
         "settings": {
             "min_score": MIN_SCORE, 
             "k": 5, 
             "candidates": 20, 
-            "chunk_size": 300, 
-            "overlap": 50,
+            "chunk_size": CHUNK_SIZE, 
+            "overlap": CHUNK_OVERLAP,
             "date": str(date.today())
         },
         "summary": summary,
         "results": results,
     }
 
-    RESULTS_PATH.write_text(json.dumps(report, indent=2))
+    out_path.write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
