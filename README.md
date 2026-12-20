@@ -29,8 +29,8 @@ docker compose up -d
 # 4. Create the tables
 docker compose exec -T db psql -U documind -d documind < schema.sql
 
-# 5. Ingest a PDF
-PYTHONPATH=src uv run python -m documind.ingest data/pdfs/library_guide.pdf
+# 5. Ingest every PDF in data/pdfs/
+PYTHONPATH=src uv run python -m documind.ingest
 
 # 6. Start the API
 PYTHONPATH=src uv run uvicorn documind.api:app --reload
@@ -79,4 +79,33 @@ A 25-question golden set (`evals/golden.jsonl`, labelled by page) is run against
 
 The judge splits each answer into claims and checks each one against the cited chunks only. It is verified on every run with a planted false claim that cites a real chunk (scores 0.00).
 
-**Known limitations:** retrieval is saturated on a 4-page document; the judge is too strict on calculated claims (e.g. "30 rupees" from "10 rupees per day"); small sample size.
+**Known limitations (Day 10, addressed below):** retrieval is saturated on a 4-page document; the judge is too strict on calculated claims (e.g. "30 rupees" from "10 rupees per day"); small sample size.
+
+
+### Improvements (Day 11): measured one change at a time
+
+Same golden set and settings for every before/after row. Results files are in `evals/results/`.
+
+**Judge v2: rule for calculated claims.** The judge marked correct arithmetic ("3 days × 10 rupees = 30 rupees") as unsupported. Added one rule: a correct calculation from numbers in the chunks is supported; a wrong one, or one using a number not in the chunks, is not. Re-judged the *same saved answers* (`python -m documind.rejudge`), so only the judge changed:
+
+|                                           | judge v1 |             judge v2               |
+|-------------------------------------------|----------|------------------------------------|
+| mean faithfulness (5 answers)             |   0.83   |   1.00 (matches hand labels 5/5)   |
+| planted false number ("5 rupees")         |   0.00   |               0.00                 |
+| planted wrong arithmetic ("forty rupees") |    n/a   | 0.50 (the wrong claim is rejected) |
+
+**A harder eval set.** Retrieval was saturated on one 4-page PDF. Added a distractor document (`hostel_handbook.pdf`, with its own late fine, printing prices, Wi-Fi and food rules), labelled the golden set by **(document, page)**, and grew it to **40 questions** (15 new: distractors, hostel, multi-page, on-topic unanswerable). Added **precision@5** (share of the 5 retrieved chunks from a correct document/page), because recall@5 stayed at 1.00 while half the context was noise.
+
+**Chunk size** (overlap ≈ 1/6 of size; hybrid search, k = 5):
+
+| chunk size | chunks | recall@1 | MRR | precision@5 |
+|------------|--------|----------|------|------------|
+| 150        |   29   |   0.85   | 0.95 |    0.65    |
+| 300 (kept) |   16   |   0.93   | 1.00 |    0.50    |
+| 600        |   10   |   0.90   | 0.98 |    0.43    |
+
+Kept 300. At 150, three questions got the *other* PDF's chunk at rank 1 (e.g. hostel Wi-Fi for a library Wi-Fi question): small chunks lose the words that say which building they are about. 600-character chunks are about a whole page, so the top 5 is half the database and precision drops.
+
+**Keyword search with OR (tried, reverted).** `websearch_to_tsquery` ANDs every word, so "How **much** does colour printing cost?" matched no chunk. Switching to OR fixed that one miss but made everything else worse: recall@1 0.93 → 0.90, precision@5 0.50 → 0.44, and one off-topic question ("reverse a linked list") was no longer refused. Cause: only the vector results are gated; with AND the keyword side almost never matched off-topic questions, so it acted as a gate by accident. Next step (not done): use keyword results only when the vector gate passes.
+
+**Still open:** a question that doesn't name the building ("How much is colour printing?") is ambiguous between the two PDFs; one `doc` per golden row; the answer re-judge uses expected pages instead of the cited pages.

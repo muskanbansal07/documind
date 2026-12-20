@@ -1,12 +1,12 @@
-## ector vs hybrid (library_guide.pdf, MIN_SCORE 0.55, RRF k=60)
+## Vector vs hybrid (library_guide.pdf, MIN_SCORE 0.55, RRF k=60)
 
 | Question | Vector top (cosine) | Keyword match? | Hybrid effect |
-|---|---|---|---|
-| What is CampusNet? | Wi-Fi chunk 0.676 (next 0.591) | yes | same order, margin doubled (0.033 vs 0.016) |
-| thesis copies | borrowing chunk 0.613 (next 0.599) | yes | confirms a shaky vector pick |
-| Can I take books home? | ID/borrowing chunk 0.671 | no | synonyms: only vector can help |
-| How much does colour printing cost? | printing chunk 0.671 | no | 'much' is not a stop word, AND query fails |
-| What is the capital of France? | none (all < 0.55) | no | both empty, refused with 0 answer calls |
+|-------------------------------------|---|---|---|
+| What is CampusNet?                  | Wi-Fi chunk 0.676 (next 0.591)     | yes | same order, margin doubled (0.033 vs 0.016) |
+| thesis copies                       | borrowing chunk 0.613 (next 0.599) | yes | confirms a shaky vector pick                |
+| Can I take books home?              | ID/borrowing chunk 0.671           |  no | synonyms: only vector can help              |
+| How much does colour printing cost? | printing chunk 0.671               |  no | 'much' is not a stop word, AND query fails  |
+| What is the capital of France?      | none (all < 0.55)                  |  no | both empty, refused with 0 answer calls     |
 
 Findings:
 - On a 1-document corpus vector search already ranks well; hybrid mainly widens the margin when both agree.
@@ -35,3 +35,26 @@ Checking the judge found a judge bug: it marked correct arithmetic (30 rupees, 1
 
 Eval runner robustness: a Gemini 503 (server overload) crashed the first run. Retry server errors per question so one flaky call doesn't throw away the run.
 Known gaps: _neutralize strips only chunk tags (a fake </answer> would survive); the judge gets all chunks from the cited pages.
+
+## Day 11: Using evals to improve
+
+- **Improvement loop:** start from failures, write a hypothesis, change one thing, same set + settings before and after, check regressions (not just the target), watch noise (1 question = 1/30 here), don't tune until the golden set is memorised.
+
+- **Judge v2:** a rule for derived claims fixed q06/q16 (0.83 → 1.00) without letting lies through. Tested both directions: planted false number still 0.00, planted wrong arithmetic rejected. Re-judged saved answers so only the ruler changed.
+
+- **Changing the ruler:** a judge change is not a DocuMind improvement. Report it separately and re-score the baseline with the new judge.
+- **Ceiling effect:** recall@5 = 1.0 on a tiny corpus says nothing. Adding a distractor PDF still didn't move recall (questions named the building), but precision@5 showed half the context was wrong pages.
+
+- **Labels by (document, page):** with two PDFs, "page 1" is ambiguous. A test with the wrong document's page 1 at rank 1 proved the old eval would have counted it as a hit.
+
+- **Metrics on tuples:** recall_at_k / reciprocal_rank only use set/in/==, so they work unchanged on (doc, page) pairs. Type hints don't enforce anything at runtime.
+
+- **precision@k counts repeats** and divides by how many were actually retrieved; recall dedupes.
+
+- **Chunk size trade-off (real numbers):** 150 → precision up (0.65) but recall@1 down (0.85): small chunks lose "which building" context. 600 → precision 0.43. Kept 300.
+
+- **Re-chunking needs a re-ingest:** the byte-hash skip ignores code/config changes. Used DELETE FROM documents (chunks cascade), then ingest.
+
+- **OR keyword search was worse** and let an off-topic question through: the keyword list has no gate. Negative result kept in the README.
+
+- **Process mistakes today:** overwrote a results file by re-using the previous command (check output paths); sent code without running it (lambda: return, len(generator), missing =).
