@@ -91,4 +91,22 @@ def ask_stream(
     model: str = Depends(get_model)
     ): 
     """Streaming the answer of a question from the ingested documents."""
-    return StreamingResponse(answer_stream(conn, client, model, req.question), media_type="text/event-stream")
+
+    def events():
+        try:
+            yield from answer_stream(conn, client, model, req.question)
+
+        except errors.ClientError as e:
+            logger.exception("Gemini client error")
+            if e.code == 429:
+                yield format_event("error", {"detail": "Busy, please try again shortly."})
+            else:
+                yield format_event("error", {"detail": "Server configuration error."})
+        except errors.ServerError as e:
+            logger.exception("Gemini server error")
+            yield format_event("error", {"detail": "Upstream model error, please retry."})
+        except httpx2.TransportError as e:
+            logger.exception("Could not reach Gemini")
+            yield format_event("error", {"detail": "Model service unreachable, please retry."})
+
+    return StreamingResponse(events(), media_type="text/event-stream")
