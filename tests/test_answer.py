@@ -2,7 +2,7 @@ import pytest
 import json
 from unittest.mock import Mock
 
-from documind.answer import validate_citations, Source, answer, Answer, REFUSAL
+from documind.answer import validate_citations, Source, answer, Answer, REFUSAL, extract_cited_ids
 
 
 def test_validate_citations_drps_invalid_and_duplicate_ids(make_chunk):
@@ -115,4 +115,17 @@ def test_answer_refuses_when_model_says_not_answerable_in_its_own_words(monkeypa
     assert result == Answer(answer=REFUSAL, sources=[], refused=True)
 
 
-
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Renew twice [1][3].", [1, 3]),
+        ("No markers here.", []),
+        ("Fee is 10 [2]. Pay at desk [2].", [2, 2]),
+        ("See [12].", [12]),
+        ("Ignore [a] and [ ].", [])
+    ],
+    ids=["two_markers", "no_marker", "same_markers", "two_digit_marker", "wrong_markers"]
+)
+def test_extract_cited_ids(text, expected):
+    result = extract_cited_ids(text)
+    assert result == expected

@@ -2,7 +2,6 @@
 
 from functools import lru_cache
 import logging
-import time
 
 import httpx2
 from fastapi import FastAPI, Depends, HTTPException
@@ -11,7 +10,7 @@ from google import genai
 from google.genai import errors
 from pydantic import BaseModel, Field, ConfigDict, ValidationError
 
-from documind.answer import answer, Answer
+from documind.answer import answer, Answer, answer_stream
 from documind.config import load_config
 from documind.db import get_connection
 from documind.sse import format_event
@@ -58,16 +57,6 @@ def get_conn():
         yield conn
 
 
-def fake_events():
-    """Generator - Yield a few fake SSE events, 1 s apart, to test streaming."""
-    yield format_event("token", "Hello")
-    time.sleep(1)
-    yield format_event("token", " from")
-    time.sleep(1)
-    yield format_event("token", " Documind")
-    yield format_event("done", {})
-
-
 @app.post("/ask", response_model=Answer)
 def ask(
     req: AskRequest, 
@@ -95,6 +84,11 @@ def ask(
 
 
 @app.post("/ask/stream")
-def ask_stream(req: AskRequest): 
+def ask_stream(
+    req: AskRequest, 
+    conn=Depends(get_conn), 
+    client=Depends(get_client), 
+    model: str = Depends(get_model)
+    ): 
     """Streaming the answer of a question from the ingested documents."""
-    return StreamingResponse(fake_events(), media_type="text/event-stream")
+    return StreamingResponse(answer_stream(conn, client, model, req.question), media_type="text/event-stream")
