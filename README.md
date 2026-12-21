@@ -47,6 +47,29 @@ curl -X POST http://127.0.0.1:8000/ask \
   "sources": [{"document": "library_guide.pdf", "page": 1}]
 }
 
+# 7. Start the web page (in a second terminal, while the API runs)
+uv run streamlit run streamlit_app.py
+
+Opens http://localhost:8501. The answer appears word by word as Gemini writes it, followed by its sources. Set DOCUMIND_API_URL to point the page at an API that isn't on 127.0.0.1:8000.
+
+- Stream an answer from the command line (Server-Sent Events):
+
+curl -N -X POST http://127.0.0.1:8000/ask/stream \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is the late fee for overdue books?"}'
+
+event: token
+data: "Late returns are charged"
+
+event: token
+data: " at ten rupees per book per day [1][2]."
+
+event: sources
+data: [{"document": "library_guide.pdf", "page": 1}]
+
+event: done
+data: {}
+
 - Run the tests (no API key or database needed; Gemini and Postgres are replaced with fakes): uv run pytest
 
 
@@ -60,6 +83,11 @@ Three refusal paths. The service refuses when retrieval finds nothing relevant (
 Prompt injection defence. Document text is wrapped in numbered <chunk> tags and the system prompt states that text inside them is data, not instructions. Any fake chunk tags inside a document are stripped repeatedly until none remain, so nested tricks like </chu</chunk>nk> don't survive.
 
 Clear error mapping. Gemini rate limits and network failures return 503, Gemini server errors and malformed model output return 502, and configuration problems return 500. Internal details are logged, not sent to the client.
+
+
+Streaming answers (POST /ask/stream). Streaming cuts the time to the first words (the full answer takes as long as before). Structured JSON can't be validated until it is complete, so the streaming path asks Gemini for plain text with inline [n] citations, sends each piece as a token event, and checks the citations once the text is complete: valid ones become a sources event, and if none are valid (or the model refuses) a refused event tells the page to replace the text with the refusal. Trade-off: for a moment the user can read text that is later withdrawn; /ask (non-streaming) never shows unchecked text.
+
+Every stream ends with exactly one done or error event. The 200 status is sent before the answer is generated, so a Gemini failure mid-answer can't become a 503; it is sent as an error event with the same safe message /ask uses. A blank question is still rejected with 422 before streaming starts.
 
 
 # Troubleshooting -

@@ -58,3 +58,16 @@ Known gaps: _neutralize strips only chunk tags (a fake </answer> would survive);
 - **OR keyword search was worse** and let an off-topic question through: the keyword list has no gate. Negative result kept in the README.
 
 - **Process mistakes today:** overwrote a results file by re-using the previous command (check output paths); sent code without running it (lambda: return, len(generator), missing =).
+
+## Day 12: Streaming + Streamlit page
+
+- **Streaming = perceived latency, not total latency.** Time to first token drops (about 0.5 s), total time stays the same. Still one Gemini call.
+- **SSE format:** `event:` line, `data:` line, then an empty line. One `\n` ends a line, `\n\n` ends an event; without the empty line the client never delivers anything (silent). Data is `json.dumps`-ed so newlines inside the answer can't break the format. Tested as a property: exactly one `\n\n`, at the end.
+- **Generators are lazy.** The route returns `StreamingResponse(gen)` before `gen` runs, FastAPI sends 200, then loops the generator. So a blank question still gets 422 (Pydantic runs first), but everything inside the generator can only report problems as events.
+- **Errors mid-stream become `error` events** (same safe messages as /ask), via an inner `events()` wrapper with `yield from answer_stream(...)`. Test: fake stream yields a token then raises 429 → status 200, events [token, error].
+- **Streaming vs structured output:** half-built JSON can't be validated, so streaming uses plain text with inline `[n]` and checks at the end. Markers can be split across pieces (`"["` + `"2]"`), so the regex runs on the joined text. `[1, 3]` wouldn't match `\[(\d+)\]`, hence the "one id per bracket" rule.
+- **One `refused` event** for all three refusals (gate, model refuses, invalid citations) so the page treats them the same.
+- **Two chunks, one source:** `[1][2]` were different chunks from page 1 (chunks are 300 chars, overlap 50), so validate_citations deduped them into one source.
+- **Client vs server:** Streamlit is a separate program; it reads the HTTP stream line by line (`httpx2.stream` + `iter_lines`) and yields each event at the empty line. `parse_events` is only for tests (it needs the whole body).
+- **CORS** doesn't apply: Streamlit's Python calls the API, not browser JavaScript.
+- **Process mistakes today:** `req = AskRequest` instead of `req: AskRequest` (no body validation), uncompiled regex string, `"{}"` string instead of `{}` dict, `append(a, b)` instead of `append((a, b))`, dict vs attribute access on JSON-loaded sources, copied `raise HTTPException` into the generator.
