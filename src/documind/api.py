@@ -1,9 +1,12 @@
 """FastAPI app exposing DocuMind's question answering over HTTP."""
-import logging
+
 from functools import lru_cache
+import logging
+import time
 
 import httpx2
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from google import genai
 from google.genai import errors
 from pydantic import BaseModel, Field, ConfigDict, ValidationError
@@ -11,6 +14,7 @@ from pydantic import BaseModel, Field, ConfigDict, ValidationError
 from documind.answer import answer, Answer
 from documind.config import load_config
 from documind.db import get_connection
+from documind.sse import format_event
 
 app = FastAPI(title="DocuMind")
 
@@ -54,6 +58,16 @@ def get_conn():
         yield conn
 
 
+def fake_events():
+    """Generator - Yield a few fake SSE events, 1 s apart, to test streaming."""
+    yield format_event("token", "Hello")
+    time.sleep(1)
+    yield format_event("token", " from")
+    time.sleep(1)
+    yield format_event("token", " Documind")
+    yield format_event("done", {})
+
+
 @app.post("/ask", response_model=Answer)
 def ask(
     req: AskRequest, 
@@ -78,4 +92,9 @@ def ask(
     except ValidationError as e:
         logger.exception("Gemini returned output that failed the schema")
         raise HTTPException(status_code=502, detail="Upstream model returned an invalid answer.") from e
-        
+
+
+@app.post("/ask/stream")
+def ask_stream(req: AskRequest): 
+    """Streaming the answer of a question from the ingested documents."""
+    return StreamingResponse(fake_events(), media_type="text/event-stream")
