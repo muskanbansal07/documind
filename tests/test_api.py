@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from documind.api import app, get_client, get_conn, get_model
 from documind.answer import Answer, Source
+from documind.sse import format_event, parse_events
 
 
 @pytest.fixture
@@ -55,5 +56,19 @@ def test_ask_maps_errors(api, monkeypatch, error, expected_status):
     monkeypatch.setattr("documind.api.answer", fake_answer)
     r = api.post("/ask", json={"question": "How long can I borrow a book?"})
     assert r.status_code == expected_status
+
+
+def test_ask_stream_sends_error_event_mid_stream(api, monkeypatch):
+    def fake_stream(*args, **kwargs):
+        yield format_event("token", "Late returns are")
+        raise errors.ClientError(429, {"error": {"message": "quota"}})
+
+    monkeypatch.setattr("documind.api.answer_stream", fake_stream)
+    r = api.post("/ask/stream", json={"question": "What is the late fee?"})
+    assert r.status_code == 200
+    assert parse_events(r.text) == [("token", "Late returns are"), ("error", {"detail": "Busy, please try again shortly."})]
+
+
+
 
 
