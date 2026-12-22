@@ -69,6 +69,15 @@ def test_ask_stream_sends_error_event_mid_stream(api, monkeypatch):
     assert parse_events(r.text) == [("token", "Late returns are"), ("error", {"detail": "Busy, please try again shortly."})]
 
 
+def test_ask_stream_rejects_blank_question(api, monkeypatch):
+    fake_answer = Mock()
+    monkeypatch.setattr("documind.api.answer_stream", fake_answer)
+    r = api.post("/ask/stream", json={"question": "    "})
+    assert r.status_code == 422
+    fake_answer.assert_not_called()
+
+
+
 
 
 
