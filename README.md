@@ -1,4 +1,6 @@
 # DocuMind -
+![CI](https://github.com/muskanbansal07/documind/actions/workflows/ci.yml/badge.svg)
+
 DocuMind answers questions about your PDF documents and cites the page each answer came from. If the documents don't contain the answer, it says so instead of guessing.
 
 It is a retrieval-augmented generation (RAG) service built with FastAPI, PostgreSQL + pgvector, and Google Gemini.
