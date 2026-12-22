@@ -4,7 +4,7 @@ from functools import lru_cache
 import logging
 
 import httpx2
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from google import genai
 from google.genai import errors
@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, ConfigDict, ValidationError
 from documind.answer import answer, Answer, answer_stream
 from documind.config import load_config
 from documind.db import get_connection
+from documind.ratelimit import FixedWindowLimiter
 from documind.sse import format_event
 
 app = FastAPI(title="DocuMind")
@@ -51,13 +52,34 @@ def get_model() -> str:
     return model
 
 
+@lru_cache
+def get_limiters():
+    """Return the (per-client, daily) limiters, created once per process."""
+    return (
+        FixedWindowLimiter(limit=5, window_seconds=60), 
+        FixedWindowLimiter(limit=12, window_seconds=24*60*60)
+    )
+
+
+def check_limits(request: Request, limiters=Depends(get_limiters)):
+    """Raise 429 if this client or the whole site is over its limit."""
+
+    per_client, daily = limiters
+
+    if not per_client.allow(request.client.host):
+        raise HTTPException(status_code=429, detail="Too many questions, please wait a minute.", headers={"Retry-After": "60"})
+
+    if not daily.allow("global"):
+        raise HTTPException(status_code=429, detail="Daily demo limit reached, please try again tomorrow.")
+
+
 def get_conn():
     """Open a database connection for one request and close it afterwards."""
     with get_connection() as conn:
         yield conn
 
 
-@app.post("/ask", response_model=Answer)
+@app.post("/ask", response_model=Answer, dependencies=[Depends(check_limits)])
 def ask(
     req: AskRequest, 
     conn=Depends(get_conn), 
@@ -83,7 +105,7 @@ def ask(
         raise HTTPException(status_code=502, detail="Upstream model returned an invalid answer.") from e
 
 
-@app.post("/ask/stream")
+@app.post("/ask/stream", dependencies=[Depends(check_limits)])
 def ask_stream(
     req: AskRequest, 
     conn=Depends(get_conn), 
