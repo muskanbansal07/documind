@@ -7,4 +7,4 @@ COPY README.md ./
 COPY src ./src
 COPY streamlit_app.py ./
 RUN uv sync --frozen --no-dev
-CMD ["sh", "-c", "uv run --no-sync fastapi run src/documind/api.py --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "exec uv run --no-sync fastapi run src/documind/api.py --host 0.0.0.0 --port ${PORT:-8000}"]
