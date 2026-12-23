@@ -1,3 +1,4 @@
+import os
 import hashlib
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from documind.chunking import chunk_text
 from documind.pdf_parser import parse_pdf
 from documind.similarity import normalize_rows
 
-PDF_DIR = Path("data/pdfs")
+PDF_DIR = Path(os.environ.get("DOCUMIND_PDF_DIR", "data/pdfs"))
 CHUNK_SIZE = 300
 CHUNK_OVERLAP = 50
 
