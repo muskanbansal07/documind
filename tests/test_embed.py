@@ -52,7 +52,7 @@ def tmp_cache(tmp_path, monkeypatch):
     """Point the cache files at a temp folder, so tests never touch your real data/cache."""
     monkeypatch.setattr(embed, "CACHE_PATH", tmp_path / "embeddings.npy")
     monkeypatch.setattr(embed, "META_PATH", tmp_path / "embeddings_meta.json")
-def test_embed_texts_makes_one_call_for_all(fake_client):
+def test_embed_texts_makes_one_call_for_small_input(fake_client):
     vectors = embed_texts(fake_client, DOCS, "RETRIEVAL_DOCUMENT")
     calls = fake_client.models.calls
     assert len(calls) == 1
@@ -65,3 +65,15 @@ def test_embed_texts_raises_if_count_mismatch():
     client = FakeClient(drop_last=True)
     with pytest.raises(RuntimeError, match="expected"):
         embed_texts(client, DOCS, "RETRIEVAL_DOCUMENT")
+
+
+def test_embed_texts_splits_into_batches(fake_client, monkeypatch):
+    monkeypatch.setattr(embed, "BATCH_SIZE", 2)
+    texts = list(VECTORS)
+
+    vectors = embed_texts(fake_client, texts, "RETRIEVAL_DOCUMENT")
+    calls = fake_client.models.calls
+
+    assert [len(call["contents"]) for call in calls] == [2, 2, 1]
+    assert vectors.shape == (5, 3)
+    assert vectors[-1].tolist() == VECTORS[texts[-1]]
