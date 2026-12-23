@@ -7,7 +7,7 @@ import httpx2
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from google import genai
-from google.genai import errors
+from google.genai import errors, types
 from pydantic import BaseModel, Field, ConfigDict, ValidationError
 
 from documind.answer import answer, Answer, answer_stream
@@ -43,7 +43,7 @@ def get_settings():
 def get_client() -> genai.Client:
     """Return one shared Gemini client, created on first use."""
     api_key, _ = get_settings()
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=30_000))
 
 
 def get_model() -> str:

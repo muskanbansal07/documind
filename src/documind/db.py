@@ -10,7 +10,7 @@ DATABASE_URL = os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
 
 def get_connection():
     """Open a connection to DocuMind database with pgvector types registered."""
-    conn = psycopg.connect(DATABASE_URL)
+    conn = psycopg.connect(DATABASE_URL, connect_timeout=5)
     register_vector(conn)
     return conn
 
