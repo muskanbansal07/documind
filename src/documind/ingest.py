@@ -1,6 +1,7 @@
-import time
-import os
 import hashlib
+import os
+import time
+from functools import partial
 from pathlib import Path
 
 from google import genai
@@ -34,10 +35,17 @@ def build_chunks(pages: list[tuple[int, str]], size: int, overlap: int) -> list[
     return chunks
 
 
-def ingest_pdf(conn, client, path: Path) -> int:
-    """Parse, chunk, embed and store one PDF. Returns the number of chunks stored, or 0 if the file is already ingested."""
+def ingest_pdf(connect, client, path: Path) -> int:
+    """Parse, chunk, embed and store one PDF. Returns the number of chunks stored, or 0 if the file is already ingested.
+
+    `connect` is a function that opens a new database connection. We open one
+    only for the quick hash check and one for the final writes, and none while
+    embedding (which can take minutes): a serverless db like Neon suspends and
+    drops connections that sit idle that long.
+    """
     content_hash = file_hash(path)
-    result = conn.execute("SELECT id FROM documents WHERE content_hash = %s", (content_hash,)).fetchone()
+    with connect() as conn:
+        result = conn.execute("SELECT id FROM documents WHERE content_hash = %s", (content_hash,)).fetchone()
     if result is not None:
         print(f"{path.name} already ingested (document {result[0]}), skipping.")
         return 0
@@ -47,8 +55,8 @@ def ingest_pdf(conn, client, path: Path) -> int:
     texts = [chunk for _, _, chunk in chunks]
 
     vectors = normalize_rows(embed_texts(client, texts, "RETRIEVAL_DOCUMENT"))
-    
-    with conn.transaction():
+
+    with connect() as conn, conn.transaction():
         document_id = conn.execute(
             "INSERT INTO documents (filename, content_hash) VALUES (%s, %s)  RETURNING id",
             (path.name, content_hash),
@@ -67,20 +75,13 @@ def ingest_pdf(conn, client, path: Path) -> int:
 def main() -> None:
     api_key, _ = load_config()
     client = genai.Client(api_key=api_key)
-    with get_connection(autocommit=True) as conn:
-        for pdf in sorted(PDF_DIR.glob("*.pdf")):
-            count = ingest_pdf(conn, client, pdf)
-            if count > 0:
-                print(f"Stored {count} chunks from {pdf.name}.")
-                time.sleep(PAUSE_SECONDS)
+    connect = partial(get_connection, autocommit=True)
+    for pdf in sorted(PDF_DIR.glob("*.pdf")):
+        count = ingest_pdf(connect, client, pdf)
+        if count > 0:
+            print(f"Stored {count} chunks from {pdf.name}.")
+            time.sleep(PAUSE_SECONDS)
 
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-
