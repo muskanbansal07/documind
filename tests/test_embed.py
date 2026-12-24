@@ -71,9 +71,13 @@ def test_embed_texts_splits_into_batches(fake_client, monkeypatch):
     monkeypatch.setattr(embed, "BATCH_SIZE", 2)
     texts = list(VECTORS)
 
+    sleeps = []
+    monkeypatch.setattr(embed.time, "sleep", sleeps.append)
+
     vectors = embed_texts(fake_client, texts, "RETRIEVAL_DOCUMENT")
     calls = fake_client.models.calls
 
     assert [len(call["contents"]) for call in calls] == [2, 2, 1]
     assert vectors.shape == (5, 3)
     assert vectors[-1].tolist() == VECTORS[texts[-1]]
+    assert sleeps == [embed.PAUSE_SECONDS, embed.PAUSE_SECONDS]

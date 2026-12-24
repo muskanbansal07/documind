@@ -1,3 +1,4 @@
+import time
 import os
 import hashlib
 from pathlib import Path
@@ -6,7 +7,7 @@ from google import genai
 
 from documind.config import load_config
 from documind.db import get_connection
-from documind.embed import embed_texts
+from documind.embed import embed_texts, PAUSE_SECONDS
 from documind.chunking import chunk_text
 from documind.pdf_parser import parse_pdf
 from documind.similarity import normalize_rows
@@ -70,6 +71,7 @@ def main() -> None:
             count = ingest_pdf(conn, client, pdf)
             if count > 0:
                 print(f"Stored {count} chunks from {pdf.name}.")
+                time.sleep(PAUSE_SECONDS)
 
 
 if __name__ == "__main__":
