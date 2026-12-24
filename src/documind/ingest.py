@@ -47,18 +47,19 @@ def ingest_pdf(conn, client, path: Path) -> int:
     texts = [chunk for _, _, chunk in chunks]
 
     vectors = normalize_rows(embed_texts(client, texts, "RETRIEVAL_DOCUMENT"))
+    
+    with conn.transaction():
+        document_id = conn.execute(
+            "INSERT INTO documents (filename, content_hash) VALUES (%s, %s)  RETURNING id",
+            (path.name, content_hash),
+        ).fetchone()[0]
 
-    document_id = conn.execute(
-        "INSERT INTO documents (filename, content_hash) VALUES (%s, %s)  RETURNING id",
-        (path.name, content_hash),
-    ).fetchone()[0]
-
-    for (page_number, chunk_index, content), vector in zip(chunks, vectors):
-        conn.execute(
-            "INSERT INTO chunks (document_id, page_number, chunk_index, content, embedding)"
-            "VALUES (%s, %s, %s, %s, %s)",
-            (document_id, page_number, chunk_index, content, vector),
-        )
+        for (page_number, chunk_index, content), vector in zip(chunks, vectors):
+            conn.execute(
+                "INSERT INTO chunks (document_id, page_number, chunk_index, content, embedding)"
+                "VALUES (%s, %s, %s, %s, %s)",
+                (document_id, page_number, chunk_index, content, vector),
+            )
 
     return len(chunks)
 
@@ -66,7 +67,7 @@ def ingest_pdf(conn, client, path: Path) -> int:
 def main() -> None:
     api_key, _ = load_config()
     client = genai.Client(api_key=api_key)
-    with get_connection() as conn:
+    with get_connection(autocommit=True) as conn:
         for pdf in sorted(PDF_DIR.glob("*.pdf")):
             count = ingest_pdf(conn, client, pdf)
             if count > 0:
