@@ -71,3 +71,16 @@ Known gaps: _neutralize strips only chunk tags (a fake </answer> would survive);
 - **Client vs server:** Streamlit is a separate program; it reads the HTTP stream line by line (`httpx2.stream` + `iter_lines`) and yields each event at the empty line. `parse_events` is only for tests (it needs the whole body).
 - **CORS** doesn't apply: Streamlit's Python calls the API, not browser JavaScript.
 - **Process mistakes today:** `req = AskRequest` instead of `req: AskRequest` (no body validation), uncompiled regex string, `"{}"` string instead of `{}` dict, `append(a, b)` instead of `append((a, b))`, dict vs attribute access on JSON-loaded sources, copied `raise HTTPException` into the generator.
+
+## Day 13: Docker, CI, deployment
+
+- **Image vs container:** the image is the packed app (layers, read-only); a container is a running copy. Order Dockerfile lines from least to most often changed: dependencies layer first, then the code, so editing code doesn't reinstall packages.
+- **Never bake secrets into an image:** `.env` is in `.dockerignore`; anyone with the image can read every layer. Secrets go in Render's dashboard / GitHub Secrets.
+- **Compose:** services find each other by name (`db`, `api`); `localhost` inside a container means that container. Ports are `host:container`. Volumes keep data when containers are deleted. `depends_on: service_healthy` waits for the db healthcheck.
+- **On Render there is no Compose network:** the ui calls the api by its public HTTPS URL. The app must listen on `0.0.0.0:$PORT`.
+- **Exit codes:** 127 = command not found (Render wrapped our `sh -c "..."` again, so the whole quoted string became one program name), 137 = SIGKILL after 10 s (`sh -c` didn't pass the stop signal on; `exec` fixed it), 143 = stopped by SIGTERM (fine).
+- **CI:** tests use fakes, so no key or db is needed. Evals are not in CI (real API, quota, scores rather than pass/fail).
+- **Rate limits:** fixed window, injectable clock for tests. Per client = fairness, daily global cap = cost protection. Behind the ui every request has the ui server's IP.
+- **Free tiers have shapes you only find by running:** Gemini embeddings count each text (100/min, 1,000/day); Neon kills idle-in-transaction connections after 5 min and suspends after 5 min idle. Fixes: batch + pause, no connection held across slow work, one transaction per PDF.
+- **Process mistakes today:** a screenshot showed the Neon password (reset it); `append` instead of `extend`; local `BATCH_SIZE = 2` instead of monkeypatch; `assert x == 5, 3`; sleep put in the insert loop; typed `...` from an example literally.
+

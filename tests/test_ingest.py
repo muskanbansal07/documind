@@ -1,4 +1,4 @@
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 from documind.ingest import build_chunks, ingest_pdf
 
@@ -18,11 +18,12 @@ def test_build_chunks_skips_empty_page():
 def test_ingest_pdf_skips_already_stored_file(tmp_path, monkeypatch):
     path = tmp_path / "doc.pdf"
     path.write_bytes(b"hello world.")
-    conn = Mock()
+    conn = MagicMock()
+    conn.__enter__.return_value = conn
     conn.execute.return_value.fetchone.return_value = (7,)
     fake_embed = Mock()
     monkeypatch.setattr("documind.ingest.embed_texts", fake_embed)
-    result = ingest_pdf(conn, None, path)
+    result = ingest_pdf(lambda: conn, None, path)
     assert result == 0
     fake_embed.assert_not_called()
     conn.execute.assert_called_once()

@@ -1,7 +1,11 @@
 # DocuMind -
+![CI](https://github.com/muskanbansal07/documind/actions/workflows/ci.yml/badge.svg)
+
 DocuMind answers questions about your PDF documents and cites the page each answer came from. If the documents don't contain the answer, it says so instead of guessing.
 
 It is a retrieval-augmented generation (RAG) service built with FastAPI, PostgreSQL + pgvector, and Google Gemini.
+
+**Live demo:** https://documind-ui-6qym.onrender.com (answers questions about NIT Delhi's B.Tech regulations, grading system, placement policy and unfair-means rules). It runs on free tiers, so the first question after a quiet spell can take about a minute while the servers wake up.
 
 
 # How it works -
@@ -24,7 +28,7 @@ uv sync
 cp .env.example .env      # then add your GEMINI_API_KEY to .env
 
 # 3. Start Postgres with pgvector (port 5433)
-docker compose up -d
+docker compose up -d db
 
 # 4. Create the tables
 docker compose exec -T db psql -U documind -d documind < schema.sql
@@ -137,3 +141,44 @@ Kept 300. At 150, three questions got the *other* PDF's chunk at rank 1 (e.g. ho
 **Keyword search with OR (tried, reverted).** `websearch_to_tsquery` ANDs every word, so "How **much** does colour printing cost?" matched no chunk. Switching to OR fixed that one miss but made everything else worse: recall@1 0.93 → 0.90, precision@5 0.50 → 0.44, and one off-topic question ("reverse a linked list") was no longer refused. Cause: only the vector results are gated; with AND the keyword side almost never matched off-topic questions, so it acted as a gate by accident. Next step (not done): use keyword results only when the vector gate passes.
 
 **Still open:** a question that doesn't name the building ("How much is colour printing?") is ambiguous between the two PDFs; one `doc` per golden row; the answer re-judge uses expected pages instead of the cited pages.
+
+
+# Run everything with Docker Compose -
+One command builds the image and starts Postgres, the API and the web page (needs a `.env` with your Gemini key):
+
+docker compose up --build
+
+- db: pgvector/pgvector on host port 5433, data kept in the `pgdata` volume. The API waits for its healthcheck.
+- api: http://localhost:8000. Inside the Compose network it reaches the database as `db:5432`.
+- ui: http://localhost:8501. It reaches the API as `http://api:8000`.
+
+The api and ui are the same image with different start commands. Create the tables and ingest once, as in steps 4-5 above.
+
+
+# Deployment (Day 13) -
+| piece | where | notes |
+|---|---|---|
+| Postgres + pgvector | Neon (free, Singapore) | schema from `schema.sql`; ingested from a laptop by pointing `DATABASE_URL` at Neon |
+| API | Render web service (Docker, free) | env: `GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_URL`; health check `/health`; listens on Render's `$PORT` |
+| Web page | Render web service, same Dockerfile | Docker command `uv run --no-sync streamlit run streamlit_app.py --server.address 0.0.0.0 --server.port $PORT`; env `DOCUMIND_API_URL` = the API's public URL |
+
+Secrets live only in the Render dashboard and the local `.env` (both git-ignored and docker-ignored); none are in the image or the repo.
+
+The live corpus (`data/nitd/`, not committed) is ingested with:
+
+DATABASE_URL="$NEON_URL" DOCUMIND_PDF_DIR=data/nitd PYTHONPATH=src uv run python -m documind.ingest
+
+Free-tier lessons built into the ingest:
+- Gemini embeddings: at most 100 texts per call, 100 texts per minute and 1,000 per day (each text counts). `embed_texts` sends batches of 100 and pauses 60 s between batches and between PDFs.
+- Neon closes connections idle in a transaction for 5 minutes, and suspends the database after 5 minutes with no queries. So the ingest opens a short connection for the hash check, embeds with no connection open, then writes each PDF in its own transaction on a fresh connection.
+
+**CI:** GitHub Actions runs the test suite on every push and pull request (`.github/workflows/ci.yml`). The tests use fakes, so CI needs no API key or database. Evals call the real Gemini API and are run by hand.
+
+**Protecting the free Gemini quota:** `/ask` and `/ask/stream` allow 5 questions per minute per client and 12 per day for the whole site, then return 429 (with `Retry-After` for the per-client limit). Questions are limited to 500 characters. Gemini calls time out after 30 s and database connections after 5 s.
+
+**Known limitations:**
+- The counters live in the API process's memory, so they reset on restart and wouldn't be shared between several instances (a shared store such as Redis would fix that).
+- On Render the API sees every request as coming from the web page's server, so the per-client limit is really per-site; the daily cap is what protects the quota.
+- Free Render services sleep after 15 minutes without traffic (about a minute to wake), and Neon sleeps after 5.
+- The evals still use the sample PDFs in `data/pdfs`; the NIT Delhi documents have no golden set yet.
+- The 176-page CSE curriculum is left out for now (about 1,000 chunks would use the whole daily embedding quota).
